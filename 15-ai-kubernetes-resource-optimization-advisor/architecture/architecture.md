@@ -108,18 +108,7 @@ The model responds with a validated JSON payload conforming to a strict schema:
     "repository": "org/gitops-deployments",
     "file_path": "clusters/prod/billing/invoice-generator.yaml",
     "risk_level": "LOW",
-    "unified_diff": "@@ -24,4 +24,4 @@
-         resources:
-           requests:
--            cpu: 1000m
--            memory: 2048Mi
-+            cpu: 350m
-+            memory: 768Mi
-           limits:
--            cpu: 2000m
--            memory: 4096Mi
-+            cpu: 600m
-+            memory: 1024Mi"
+    "unified_diff": "@@ -24,4 +24,4 @@\n         resources:\n           requests:\n-            cpu: 1000m\n-            memory: 2048Mi\n+            cpu: 350m\n+            memory: 768Mi\n           limits:\n-            cpu: 2000m\n-            memory: 4096Mi\n+            cpu: 600m\n+            memory: 1024Mi"
   }
 }
 ```

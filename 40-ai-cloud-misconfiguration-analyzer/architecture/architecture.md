@@ -74,13 +74,7 @@ The model responds with a validated JSON payload conforming to a strict schema:
       "iac_remediation_pr": {
         "repository": "org/cloud-storage-terraform",
         "target_file": "modules/s3/kyc_bucket.tf",
-        "hcl_patch": "resource "aws_s3_bucket_public_access_block" "kyc" {
-  bucket                  = aws_s3_bucket.kyc.id
-  block_public_acls       = true
-  block_public_policy     = true
-  ignore_public_acls      = true
-  restrict_public_buckets = true
-}"
+        "hcl_patch": "resource \"aws_s3_bucket_public_access_block\" \"kyc\" {\n  bucket                  = aws_s3_bucket.kyc.id\n  block_public_acls       = true\n  block_public_policy     = true\n  ignore_public_acls      = true\n  restrict_public_buckets = true\n}"
       }
     }
   ],

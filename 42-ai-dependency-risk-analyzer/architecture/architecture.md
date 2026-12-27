@@ -79,9 +79,7 @@ The model responds with a validated JSON payload conforming to a strict schema:
   "proposed_pull_request": {
     "branch": "security/upgrade-axios-1.7.4",
     "target_file": "package.json",
-    "diff": "@@ -14,1 +14,1 @@
--    "axios": "0.21.1",
-+    "axios": "1.7.4",",
+    "diff": "@@ -14,1 +14,1 @@\n-    \"axios\": \"0.21.1\",\n+    \"axios\": \"1.7.4\",",
     "ci_test_status": "PASSED (all 148 unit & integration tests green)"
   }
 }

@@ -71,14 +71,7 @@ The model responds with a validated JSON payload conforming to a strict schema:
     "severity": "CRITICAL_DEPLOYMENT_BLOCKED",
     "confidence_score": 0.99
   },
-  "raw_error_extract": "Error: Error acquiring the state lock: ConditionalCheckFailedException: The conditional request failed
-Lock Info:
-  ID:        b7d34c89-21a4-8f0a-6e5a-9b8417c8d901
-  Path:      production-tf-state/networking.tfstate
-  Operation: OperationTypeApply
-  Who:       runner@gh-runner-pod-8b9f
-  Version:   1.8.5
-  Created:   2026-10-05 21:14:02.19 UTC",
+  "raw_error_extract": "Error: Error acquiring the state lock: ConditionalCheckFailedException: The conditional request failed\nLock Info:\n  ID:        b7d34c89-21a4-8f0a-6e5a-9b8417c8d901\n  Path:      production-tf-state/networking.tfstate\n  Operation: OperationTypeApply\n  Who:       runner@gh-runner-pod-8b9f\n  Version:   1.8.5\n  Created:   2026-10-05 21:14:02.19 UTC",
   "root_cause_analysis": {
     "summary": "State file is locked by a previous GitHub Actions workflow run (ID: 984124) that timed out without running clean-up hooks.",
     "is_lock_stale": true,

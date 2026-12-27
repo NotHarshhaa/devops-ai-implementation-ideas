@@ -91,16 +91,7 @@ The model responds with a validated JSON payload conforming to a strict schema:
   "remediation": {
     "strategy": "INCREASE_MEMORY_LIMIT",
     "dry_run_passed": true,
-    "patch_yaml": "spec:
-  template:
-    spec:
-      containers:
-      - name: orders-worker
-        resources:
-          limits:
-            memory: "1Gi"
-          requests:
-            memory: "768Mi"",
+    "patch_yaml": "spec:\n  template:\n    spec:\n      containers:\n      - name: orders-worker\n        resources:\n          limits:\n            memory: \"1Gi\"\n          requests:\n            memory: \"768Mi\"",
     "alternative_action": "Revert chunk size configuration in ConfigMap 'orders-worker-config' to 1,000 items."
   }
 }

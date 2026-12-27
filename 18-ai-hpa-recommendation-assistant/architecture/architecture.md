@@ -107,22 +107,7 @@ The model responds with a validated JSON payload conforming to a strict schema:
     "projected_replica_churn_reduction_pct": 82.0,
     "estimated_compute_cost_impact_pct": -8.5
   },
-  "generated_manifest": "apiVersion: keda.sh/v1alpha1
-kind: ScaledObject
-metadata:
-  name: video-transcoder-scaler
-  namespace: streaming
-spec:
-  scaleTargetRef:
-    name: video-transcoder
-  minReplicaCount: 2
-  maxReplicaCount: 30
-  cooldownPeriod: 300
-  triggers:
-  - type: rabbitmq
-    metadata:
-      queueName: transcode-jobs
-      targetQueueLength: "5""
+  "generated_manifest": "apiVersion: keda.sh/v1alpha1\nkind: ScaledObject\nmetadata:\n  name: video-transcoder-scaler\n  namespace: streaming\nspec:\n  scaleTargetRef:\n    name: video-transcoder\n  minReplicaCount: 2\n  maxReplicaCount: 30\n  cooldownPeriod: 300\n  triggers:\n  - type: rabbitmq\n    metadata:\n      queueName: transcode-jobs\n      targetQueueLength: \"5\""
 }
 ```
 

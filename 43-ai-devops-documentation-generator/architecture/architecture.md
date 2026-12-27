@@ -77,10 +77,8 @@ The model responds with a validated JSON payload conforming to a strict schema:
     ]
   },
   "generated_documentation_sections": {
-    "local_development": "# Local Setup
-Run `pnpm install` followed by `docker compose up -d postgres kafka`. Start local dev via `pnpm dev`.",
-    "deployment_and_rollback": "# Deployment & Rollback
-Deployments are managed by Argo CD. To emergency rollback, revert the image tag commit in `gitops-prod/apps/payment-ledger/values.yaml`."
+    "local_development": "# Local Setup\nRun `pnpm install` followed by `docker compose up -d postgres kafka`. Start local dev via `pnpm dev`.",
+    "deployment_and_rollback": "# Deployment & Rollback\nDeployments are managed by Argo CD. To emergency rollback, revert the image tag commit in `gitops-prod/apps/payment-ledger/values.yaml`."
   },
   "interactive_qa_index": [
     {

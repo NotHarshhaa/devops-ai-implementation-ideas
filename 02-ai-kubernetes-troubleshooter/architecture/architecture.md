@@ -90,7 +90,7 @@ The model responds with a validated JSON payload conforming to a strict schema:
   ],
   "remediation": {
     "type": "manifest_patch",
-    "safe_dry_run_command": "kubectl patch deployment payment-service -n production --patch '{"spec":{"template":{"spec":{"containers":[{"name":"app","resources":{"limits":{"memory":"1Gi"}}}]}}}}' --dry-run=server",
+    "safe_dry_run_command": "kubectl patch deployment payment-service -n production --patch '{\"spec\":{\"template\":{\"spec\":{\"containers\":[{\"name\":\"app\",\"resources\":{\"limits\":{\"memory\":\"1Gi\"}}}]}}}}' --dry-run=server",
     "gitops_pull_request": {
       "repo": "infra/k8s-manifests",
       "file": "apps/payment-service/values.yaml",

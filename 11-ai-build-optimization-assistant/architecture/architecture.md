@@ -101,12 +101,7 @@ The model responds with a validated JSON payload conforming to a strict schema:
     "title": "ci: optimize e2e test sharding and npm cache key",
     "target_file": ".github/workflows/ci.yml",
     "risk_level": "LOW",
-    "diff_snippet": "@@ -24,3 +24,5 @@
--      run: npm test
-+      strategy:
-+        matrix:
-+          shard: [1/4, 2/4, 3/4, 4/4]
-+      run: npm test -- --shard=${{ matrix.shard }}"
+    "diff_snippet": "@@ -24,3 +24,5 @@\n-      run: npm test\n+      strategy:\n+        matrix:\n+          shard: [1/4, 2/4, 3/4, 4/4]\n+      run: npm test -- --shard=${{ matrix.shard }}"
   }
 }
 ```

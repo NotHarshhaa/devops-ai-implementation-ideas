@@ -971,7 +971,7 @@ mark {
 
 .modal-head {
   position: sticky;
-  top: 0;
+  top: -4vh; /* cancel the overlay's top padding, or content shows above the header */
   background: var(--color-paper);
   border-bottom: 1px solid var(--color-rule-gray);
   padding: 20px 24px;
@@ -1092,6 +1092,17 @@ mark {
 
 .m-table td:first-child { font-weight: 500; white-space: nowrap; }
 .m-table td:last-child { color: var(--color-warm-gray); }
+
+@media (max-width: 640px) {
+  .m-table td { overflow-wrap: anywhere; }
+  .m-table td:first-child { white-space: normal; }
+}
+
+.card code,
+.modal-body code {
+  font-family: var(--font-geist-mono);
+  font-size: 0.9em;
+}
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 
@@ -1307,6 +1318,16 @@ mark {
   pointer-events: none;
   transition: opacity 0.12s ease;
   z-index: 6;
+}
+
+/* keep the tooltips of the first and last column inside the page */
+@media (min-width: 901px) {
+  .atlas-cell:nth-child(10n+1)::after { left: 0; transform: none; }
+  .atlas-cell:nth-child(10n)::after { left: auto; right: 0; transform: none; }
+}
+@media (max-width: 900px) {
+  .atlas-cell:nth-child(5n+1)::after { left: 0; transform: none; }
+  .atlas-cell:nth-child(5n)::after { left: auto; right: 0; transform: none; }
 }
 
 .atlas-cell:hover::after,

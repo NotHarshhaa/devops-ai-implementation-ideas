@@ -12,12 +12,18 @@ from pathlib import Path
 GEN_DIR = Path(os.environ.get("GEN_DIR", "F:/tmp/idea-gen"))
 sys.path.insert(0, str(GEN_DIR))
 
+if not (GEN_DIR / "generate.py").is_file():
+    sys.exit(
+        f"error: generate.py not found in {GEN_DIR}\n"
+        "The generator metadata is not part of this repository. "
+        "Set GEN_DIR to the folder that contains it."
+    )
+
 from generate import load_ideas, render_diagram  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 DATA_DIR = DOCS / "data"
-DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 ideas = load_ideas()
 by_num = {x["num"]: x for x in ideas}
@@ -30,6 +36,7 @@ FIELDS = [
 ]
 
 data = []
+invalid_schemas = []
 for x in ideas:
     d = {k: x.get(k) for k in FIELDS}
     d["diagram"] = render_diagram(x["stages"])
@@ -40,7 +47,18 @@ for x in ideas:
     for opt in ("cost", "variations", "schema"):
         if x.get(opt):
             d[opt] = x[opt]
+    if "schema" in d:
+        try:
+            json.loads(d["schema"])
+        except ValueError as err:
+            invalid_schemas.append(f"  {x['num']:02d}-{x['slug']}: {err}")
     data.append(d)
+
+# Stop before writing, so broken examples never replace good site data
+if invalid_schemas:
+    sys.exit("error: these example schemas are not valid JSON:\n" + "\n".join(invalid_schemas))
+
+DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 # Format with indent=2 for clean, human-readable, multi-line structure
 formatted_json = json.dumps(data, ensure_ascii=False, indent=2)

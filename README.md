@@ -129,6 +129,8 @@ A static site showcasing all 70 ideas lives in [`docs/`](docs/) — hero, search
 python scripts/export_ideas_js.py   # rebuilds docs/data/ideas.js & ideas.json from metadata
 ```
 
+The script needs the generator metadata (`generate.py` and the idea files), which is not part of this repository. Set the `GEN_DIR` environment variable to the folder that contains it.
+
 ---
 
 ## 🗂️ Repository Structure

@@ -67,7 +67,7 @@ The model responds with a validated JSON payload conforming to a strict schema:
   "root_cause": "SSH private key credential 'staging-deployer-key' expired or failed host key verification.",
   "evidence_lines": [
     "Host key verification failed.",
-    "fatal: [stage-app-01.internal]: UNREACHABLE! => {"msg": "Failed to connect to the host via ssh"}"
+    "fatal: [stage-app-01.internal]: UNREACHABLE! => {\"msg\": \"Failed to connect to the host via ssh\"}"
   ],
   "suggested_fix": {
     "description": "Renew staging SSH host keys in Jenkins global credentials store or update known_hosts on build worker agent 'node-linux-04'",

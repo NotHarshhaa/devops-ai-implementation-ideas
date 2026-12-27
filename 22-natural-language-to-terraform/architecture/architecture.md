@@ -82,22 +82,7 @@ The model responds with a validated JSON payload conforming to a strict schema:
   ],
   "generated_terraform_code": {
     "target_file": "modules/order_queue/main.tf",
-    "hcl_content": "module "order_events_queue" {
-  source  = "app.terraform.io/my-org/sqs-secure/aws"
-  version = "~> 3.2.0"
-
-  name                       = "orders-processing-events-prod"
-  message_retention_seconds  = 1209600
-  kms_master_key_id          = "alias/aws/sqs"
-  enable_dead_letter_queue   = true
-  max_receive_count          = 5
-
-  tags = {
-    Environment        = "production"
-    Owner              = "orders-team"
-    DataClassification = "confidential"
-  }
-}",
+    "hcl_content": "module \"order_events_queue\" {\n  source  = \"app.terraform.io/my-org/sqs-secure/aws\"\n  version = \"~> 3.2.0\"\n\n  name                       = \"orders-processing-events-prod\"\n  message_retention_seconds  = 1209600\n  kms_master_key_id          = \"alias/aws/sqs\"\n  enable_dead_letter_queue   = true\n  max_receive_count          = 5\n\n  tags = {\n    Environment        = \"production\"\n    Owner              = \"orders-team\"\n    DataClassification = \"confidential\"\n  }\n}",
     "policy_as_code_status": "PASSED (OPA Sentinel rules 4/4 compliant)"
   },
   "sandbox_plan_validation": {

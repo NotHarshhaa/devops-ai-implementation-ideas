@@ -83,11 +83,7 @@ The model responds with a validated JSON payload conforming to a strict schema:
       "monthly_savings_usd": 14200.00,
       "implementation_effort": "LOW (2 hours)",
       "target_file": "modules/networking/vpc_endpoints.tf",
-      "patch_snippet": "resource "aws_vpc_endpoint" "s3" {
-  vpc_id          = module.vpc.vpc_id
-  service_name    = "com.amazonaws.us-east-1.s3"
-  route_table_ids = module.vpc.private_route_table_ids
-}"
+      "patch_snippet": "resource \"aws_vpc_endpoint\" \"s3\" {\n  vpc_id          = module.vpc.vpc_id\n  service_name    = \"com.amazonaws.us-east-1.s3\"\n  route_table_ids = module.vpc.private_route_table_ids\n}"
     }
   ]
 }
