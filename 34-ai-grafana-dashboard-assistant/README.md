@@ -128,6 +128,10 @@ Exposed to the model with scoped, read-first permissions:
 * Auto-layout from traces: propose panels from actual request paths.
 * Dashboard diffs on PR for dashboard-as-code shops.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [33 · AI Prometheus Query Generator](../33-ai-prometheus-query-generator/README.md)

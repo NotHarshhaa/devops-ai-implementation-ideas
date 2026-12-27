@@ -131,6 +131,10 @@ Exposed to the model with scoped, read-first permissions:
 * Change-freeze enforcement driven by blast radius (risky changes need a window).
 * Cross-repo orchestration: one PR, many affected repos, coordinated review.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [45 · AI Pull Request Infrastructure Reviewer](../45-ai-pull-request-infrastructure-reviewer/README.md)

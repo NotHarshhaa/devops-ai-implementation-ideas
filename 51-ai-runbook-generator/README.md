@@ -131,6 +131,10 @@ Exposed to the model with scoped, read-first permissions:
 * Interactive mode: walk the on-call through the runbook during a page and learn which steps helped.
 * Coverage analytics: which services lack runbooks for their top failure modes.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [36 · AI Postmortem Generator](../36-ai-postmortem-generator/README.md)

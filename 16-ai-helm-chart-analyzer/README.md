@@ -128,6 +128,10 @@ Exposed to the model with scoped, read-first permissions:
 * Auto-upgrade PRs for vendor chart bumps with generated migration notes.
 * Fleet view: which deployments still run charts with known risky patterns.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [03 · AI Terraform Reviewer](../03-ai-terraform-reviewer/README.md)

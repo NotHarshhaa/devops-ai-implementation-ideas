@@ -132,6 +132,10 @@ Exposed to the model with scoped, read-first permissions:
 * Supervised write mode with per-service approval gates after trust is earned.
 * Proactive checks: nightly exposure/health sweep with explained findings.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [29 · AI Cloud Resource Optimization Assistant](../29-ai-cloud-resource-optimization-assistant/README.md)

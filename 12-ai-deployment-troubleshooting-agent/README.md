@@ -139,6 +139,10 @@ Exposed to the model with scoped, read-first permissions:
 * Progressive-delivery integration: auto-adjust canary weights within policy bounds on evidence.
 * Learning from outcomes: which signals best predicted failure, refining baselines per service.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [08 · AI Deployment Risk Analyzer](../08-ai-deployment-risk-analyzer/README.md)

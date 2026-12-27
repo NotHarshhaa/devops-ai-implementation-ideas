@@ -146,6 +146,10 @@ Exposed to the model with scoped, read-first permissions:
 * Cross-pipeline correlation: detect that multiple services started failing after the same shared-library release.
 * Weekly report: top failure causes, mean-time-to-diagnosis trend, and estimated time saved.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [10 · AI Test Failure Analyzer](../10-ai-test-failure-analyzer/README.md)

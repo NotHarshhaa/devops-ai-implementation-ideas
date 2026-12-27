@@ -138,6 +138,10 @@ Exposed to the model with scoped, read-first permissions:
 * Tabletop-training mode: simulate incidents for response practice.
 * Auto-correlation with threat intel feeds during investigation.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [05 · AI Incident Investigator](../05-ai-incident-investigator/README.md)

@@ -130,6 +130,10 @@ Exposed to the model with scoped, read-first permissions:
 * Cross-service SLO composition for journeys spanning multiple teams.
 * Release-gate integration: budget state warns or blocks in the deploy pipeline.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [33 · AI Prometheus Query Generator](../33-ai-prometheus-query-generator/README.md)

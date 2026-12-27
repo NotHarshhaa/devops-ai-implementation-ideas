@@ -124,6 +124,10 @@ Exposed to the model with scoped, read-first permissions:
 * Interactive mode: 'what happens to X?' drill-downs from the PR comment.
 * Blast-radius mapping: overlay plan changes on the dependency graph.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [03 · AI Terraform Reviewer](../03-ai-terraform-reviewer/README.md)

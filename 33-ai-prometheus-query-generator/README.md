@@ -127,6 +127,10 @@ Exposed to the model with scoped, read-first permissions:
 * SLO copilot: draft SLO definitions and burn-rate alerts from service descriptions.
 * Query review bot for PRs touching dashboards/alerts.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [34 · AI Grafana Dashboard Assistant](../34-ai-grafana-dashboard-assistant/README.md)

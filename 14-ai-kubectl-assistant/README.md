@@ -136,6 +136,10 @@ Exposed to the model with scoped, read-first permissions:
 * Read-only 'explain mode' by default, with per-user unlock for mutating suggestions.
 * Team playbooks: saved, parameterized multi-step flows the assistant can walk users through.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [02 · AI Kubernetes Troubleshooter](../02-ai-kubernetes-troubleshooter/README.md)

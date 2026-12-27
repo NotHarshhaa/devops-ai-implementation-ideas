@@ -129,6 +129,10 @@ Exposed to the model with scoped, read-first permissions:
 * Migration planners: 'what would moving this to our standard platform involve?'
 * Drift alerts: repos diverging from org standards over time.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [43 · AI DevOps Documentation Generator](../43-ai-devops-documentation-generator/README.md)

@@ -131,6 +131,10 @@ Exposed to the model with scoped, read-first permissions:
 * Cost coupling: tie query efficiency to cloud spend (idea 26) for managed databases.
 * Cross-database join hygiene: flag cross-service joins that should be API contracts.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [53 · AI Database Migration Reviewer](../53-ai-database-migration-reviewer/README.md)

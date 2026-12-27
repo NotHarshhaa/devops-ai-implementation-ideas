@@ -131,6 +131,10 @@ Exposed to the model with scoped, read-first permissions:
 * Admission policies generated from live cluster state to stop recurring drift.
 * Compliance mapping: tie each guardrail to SOC 2/ISO controls for audit evidence.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [48 · AI Golden Path Generator](../48-ai-golden-path-generator/README.md)

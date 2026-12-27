@@ -128,6 +128,10 @@ Exposed to the model with scoped, read-first permissions:
 * Predictive mode: flag pods likely to OOM based on memory trend before they die.
 * Auto-remediation for safe classes (e.g., bump probe timeout) via approval queue.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [02 · AI Kubernetes Troubleshooter](../02-ai-kubernetes-troubleshooter/README.md)

@@ -131,6 +131,10 @@ Exposed to the model with scoped, read-first permissions:
 * Migration rehearsal in CI with anonymized prod-shaped data.
 * Cross-service impact map: which other services read this table or column.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [45 · AI Pull Request Infrastructure Reviewer](../45-ai-pull-request-infrastructure-reviewer/README.md)

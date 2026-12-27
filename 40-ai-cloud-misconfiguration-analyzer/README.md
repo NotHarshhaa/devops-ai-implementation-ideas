@@ -131,6 +131,10 @@ Exposed to the model with scoped, read-first permissions:
 * Continuous exposure-graph view combining IAM (idea 27), network, and data findings.
 * Auto-verified fixes: remediation PRs validated by re-scan before review.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [23 · AI IaC Security Analyzer](../23-ai-iac-security-analyzer/README.md)

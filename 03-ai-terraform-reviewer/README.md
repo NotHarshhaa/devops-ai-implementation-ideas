@@ -150,6 +150,10 @@ Exposed to the model with scoped, read-first permissions:
 * Module upgrade advisor: translate deprecated provider syntax across a fleet of repos.
 * Tighten into a hard gate once false-positive rate is measured and acceptable.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [21 · AI Terraform Plan Explainer](../21-ai-terraform-plan-explainer/README.md)

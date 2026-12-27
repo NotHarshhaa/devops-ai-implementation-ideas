@@ -145,6 +145,10 @@ Exposed to the model with scoped, read-first permissions:
 * Autonomy graduation: promote runbook steps to auto-execution only with measured reliability and owner consent.
 * Shift analytics: what consumed on-call time, what the copilot saved, where runbooks are missing.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [05 · AI Incident Investigator](../05-ai-incident-investigator/README.md)

@@ -131,6 +131,10 @@ Exposed to the model with scoped, read-first permissions:
 * Game-day copilot: facilitate live exercises with real-time hypothesis tracking.
 * Failure-mode fuzzing: mutate experiment parameters within approved bounds.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [57 · AI SLO & Error Budget Assistant](../57-ai-slo-error-budget-assistant/README.md)

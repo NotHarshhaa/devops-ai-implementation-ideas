@@ -130,6 +130,10 @@ Exposed to the model with scoped, read-first permissions:
 * Pre-flight mode: predict errors from the plan before apply (quota, drift, lock risk).
 * Provider-upgrade advisor: map deprecated syntax across the codebase with fix PRs.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [03 · AI Terraform Reviewer](../03-ai-terraform-reviewer/README.md)
