@@ -111,189 +111,208 @@
     return copy;
   }
 
-  /* ---------- area tabs ---------- */
+  /* ---------- lines ---------- */
+
+  /* Each focus area is a line: its letter, and the key of its colors in styles.css */
+  var LINES = {
+    "CI/CD": "C", "Kubernetes": "K", "IaC": "I", "Observability & SRE": "O", "SRE": "S",
+    "Cloud": "L", "DevSecOps": "D", "Developer Experience": "X",
+    "Platform Engineering": "P", "Agentic DevOps": "A"
+  };
+
+  function letter(area) { return LINES[area] || area.charAt(0).toUpperCase(); }
+
+  /* Attribute that gives an element and its children the line's colors */
+  function lineAttr(area) { return ' data-line="' + (LINES[area] || "A").toLowerCase() + '"'; }
+
+  function bullet(area, text) {
+    return '<span class="bullet"' + lineAttr(area) + ' aria-hidden="true"><span>' +
+      esc(text == null ? letter(area) : text) + "</span></span>";
+  }
+
+  function byNum(num) {
+    return IDEAS.find(function (i) { return i.num === num; });
+  }
+
+  function gauge(idea) {
+    var level = COMPLEXITY_RANK[idea.complexity];
+    return '<span class="gauge"><i aria-hidden="true">' + [0, 1, 2].map(function (n) {
+      return "<b" + (n <= level ? ' class="on"' : "") + "></b>";
+    }).join("") + "</i>" + esc(idea.complexity) + '<span class="sr-only"> complexity</span></span>';
+  }
+
+  /* ---------- area filter ---------- */
+
+  function usedAreas() {
+    return AREA_ORDER.filter(function (a) { return areaCount(a) > 0; });
+  }
 
   function renderTabs() {
-    var tabs = [{ area: "All", count: IDEAS.length }].concat(
-      AREA_ORDER
-        .filter(function (a) { return areaCount(a) > 0; })
-        .map(function (a) { return { area: a, count: areaCount(a) }; })
-    );
-    var el = $("area-tabs");
-    el.innerHTML = tabs.map(function (t) {
-      var active = state.area === t.area ? " active" : "";
-      return '<button role="tab" aria-selected="' + (active ? "true" : "false") + '" data-area="' +
-        esc(t.area) + '" class="' + active.trim() + '">' + esc(t.area) +
-        ' <span class="count">' + t.count + "</span></button>";
+    $("area-tabs").innerHTML = ["All"].concat(usedAreas()).map(function (a) {
+      var all = a === "All";
+      var active = state.area === a;
+      return '<button type="button" data-area="' + esc(a) + '" aria-pressed="' + active + '"' +
+        (all ? "" : lineAttr(a)) + (active ? ' class="active"' : "") + ">" +
+        (all ? "" : bullet(a)) + (all ? "All lines" : esc(a)) +
+        ' <span class="count">' + (all ? IDEAS.length : areaCount(a)) + "</span></button>";
     }).join("");
-    el.onclick = function (e) {
+  }
+
+  function setArea(area) {
+    state.area = area;
+    renderTabs();
+    renderResults();
+  }
+
+  function initTabs() {
+    renderTabs();
+    $("area-tabs").addEventListener("click", function (e) {
       var btn = e.target.closest("button[data-area]");
       if (!btn) return;
-      state.area = btn.getAttribute("data-area");
-      renderTabs();
-      el.querySelector("button.active").focus(); // the clicked button was re-rendered
-      renderResults();
-    };
+      setArea(btn.getAttribute("data-area"));
+      $("area-tabs").querySelector("button.active").focus({ preventScroll: true }); // the clicked button was re-rendered
+    });
   }
 
   /* ---------- results ---------- */
 
-  function renderResults() {
+  var FIRST_TICKETS = 24; // tickets shown before "Show the other …"
+
+  function renderResults(showAll) {
     var list = sorted(filtered());
     var box = $("results");
     $("result-count").textContent =
-      "showing " + list.length + " of " + IDEAS.length + " ideas" +
-      (state.area !== "All" ? " · area: " + state.area : "") +
-      (state.complexity !== "All" ? " · complexity: " + state.complexity.toLowerCase() : "") +
-      (state.query ? ' · query: "' + state.query + '"' : "");
+      (list.length === IDEAS.length ? "All " + list.length + " ideas" : list.length + " of " + IDEAS.length + " ideas") +
+      (state.area !== "All" ? " on the " + state.area + " line" : "") +
+      (state.complexity !== "All" ? ", " + state.complexity.toLowerCase() + " complexity" : "") +
+      (state.query.trim() ? ', matching “' + state.query.trim() + "”" : "");
 
     if (!list.length) {
       box.innerHTML =
-        '<div class="empty-state">' +
-        '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M8.5 11h5"/></svg>' +
-        '<p style="margin:0">No ideas match that filter combination.</p>' +
-        '<button class="btn btn-square" id="reset-filters">Reset filters</button></div>';
+        '<div class="empty-state"><p>No ideas match that combination.</p>' +
+        '<button type="button" class="btn btn-solid" id="reset-filters">Reset filters</button></div>';
       $("reset-filters").onclick = function () {
-        state.area = "All"; state.query = ""; state.complexity = "All";
+        state.query = ""; state.complexity = "All";
         $("search").value = "";
         $("complexity-filter").value = "All";
-        renderTabs(); renderResults();
+        setArea("All");
+        $("search").focus({ preventScroll: true });
       };
       return;
     }
 
-    box.innerHTML = state.view === "grid" ? gridHtml(list) : indexHtml(list);
+    if (state.view === "index") { box.innerHTML = indexHtml(list); return; }
+
+    var limit = showAll === true || list.length <= FIRST_TICKETS + 3 ? list.length : FIRST_TICKETS;
+    box.innerHTML = gridHtml(list.slice(0, limit)) + (limit < list.length
+      ? '<button type="button" class="btn btn-solid show-more" id="show-more">Show the other ' + (list.length - limit) + " ideas</button>"
+      : "");
+    if (limit < list.length) {
+      $("show-more").onclick = function () {
+        renderResults(true);
+        box.querySelectorAll(".card")[limit].focus({ preventScroll: true });
+      };
+    }
   }
 
   function gridHtml(list) {
-    // pad the last row of the 3-column grid so the gray grid background
-    // doesn't show through as a solid block after the final card
-    var fillers = (3 - (list.length % 3)) % 3;
-    var fillerHtml = "";
-    for (var f = 0; f < fillers; f++) fillerHtml += '<div class="card-filler" aria-hidden="true"></div>';
-    return '<div class="cards-grid">' + list.map(function (i, idx) {
-      return '<button class="card" data-idea="' + i.num + '" style="--i:' + idx + '">' +
-        '<div class="card-top"><span class="num">' + pad(i.num) + "</span>" +
-        '<span class="area-tag">' + esc(i.area) + "</span></div>" +
-        "<h3>" + hl(i.name) + "</h3>" +
-        '<p class="tldr">' + hl(i.tldr) + "</p>" +
-        '<div class="card-meta"><span>' + esc(i.complexity) + "</span><span>" +
-        esc(i.automation) + "</span></div></button>";
-    }).join("") + fillerHtml + "</div>";
+    return '<div class="cards-grid">' + list.map(function (i) {
+      return '<button type="button" class="card" data-idea="' + i.num + '"' + lineAttr(i.area) + ">" +
+        '<span class="card-top"><span class="area">' + bullet(i.area) + esc(i.area) + "</span>" +
+        '<span class="num">' + pad(i.num) + "</span></span>" +
+        '<div class="card-main"><h3>' + hl(i.name) + "</h3><p>" + hl(i.tldr) + "</p></div>" +
+        '<span class="card-stub">' + gauge(i) + '<span class="auto">' + esc(i.automation) + "</span></span></button>";
+    }).join("") + "</div>";
   }
 
   function indexHtml(list) {
     return '<div class="index-table">' + list.map(function (i) {
-      return '<button class="index-row" data-idea="' + i.num + '">' +
+      return '<button type="button" class="index-row" data-idea="' + i.num + '"' + lineAttr(i.area) + ">" +
+        bullet(i.area) +
         '<span class="i-num">' + pad(i.num) + "</span>" +
         '<span class="i-name">' + hl(i.name) + "</span>" +
-        '<span class="i-area">' + esc(i.area) + "</span>" +
-        '<span class="i-meta">' + esc(i.complexity.toLowerCase()) + " · " +
-        esc(i.automation.toLowerCase()) + "</span></button>";
+        '<span class="i-area">' + esc(i.area) + "</span>" + gauge(i) +
+        '<span class="i-auto">' + esc(i.automation) + "</span></button>";
     }).join("") + "</div>";
   }
 
-  /* ---------- modal ---------- */
+  /* ---------- idea sheet ---------- */
 
   function tableHtml(headers, rows) {
-    if (!rows || !rows.length) return "";
     var head = "<tr>" + headers.map(function (h) { return "<th>" + h + "</th>"; }).join("") + "</tr>";
     var body = rows.map(function (r) {
       return "<tr>" + r.map(function (c) { return "<td>" + fmt(c) + "</td>"; }).join("") + "</tr>";
     }).join("");
-    return '<table class="m-table">' + head + body + "</table>";
+    return '<div class="table-wrap"><table class="m-table">' + head + body + "</table></div>";
   }
 
-  function listHtml(items) {
-    return "<ul>" + items.map(function (x) { return "<li>" + fmt(x) + "</li>"; }).join("") + "</ul>";
+  function listHtml(items, tag) {
+    tag = tag || "ul";
+    return "<" + tag + ">" + items.map(function (x) { return "<li>" + fmt(x) + "</li>"; }).join("") + "</" + tag + ">";
+  }
+
+  function routeHtml(i) {
+    return '<ol class="route">' + i.steps.map(function (s) {
+      return "<li><b>" + fmt(s[0]) + "</b><span>" + fmt(s[1]) + "</span></li>";
+    }).join("") + '<li class="human"><b>Human in the loop</b><span>' + fmt(i.hitl) + "</span></li></ol>";
+  }
+
+  function transfersHtml(i) {
+    return '<ul class="transfer-list">' + i.related.map(function (r) {
+      var idea = byNum(r.num);
+      return '<li><button type="button" data-related="' + r.num + '">' +
+        bullet(idea ? idea.area : i.area) + "<span>" + pad(r.num) + "&ensp;" + esc(r.name) + "</span></button></li>";
+    }).join("") + "</ul>";
+  }
+
+  /* [heading, html, label in the jump bar]; entries without html are left out */
+  function sheetSections(i) {
+    function has(x) { return x && x.length; }
+    return [
+      ["Problem", "<p>" + fmt(i.problem_intro) + "</p>" + listHtml(i.problem), "Problem"],
+      ["What AI adds", has(i.capabilities) && tableHtml(["AI capability", "How it helps"], i.capabilities)],
+      ["Proposed solution", "<p>" + fmt(i.solution) + "</p>" + routeHtml(i), "Solution"],
+      ["Architecture", '<div class="m-diagram" tabindex="0" role="region" aria-label="Architecture diagram"><pre>' + esc(i.diagram) + "</pre></div>", "Architecture"],
+      ["Components", has(i.components) && tableHtml(["Component", "Responsibility"], i.components)],
+      ["Data flow", has(i.flow) && listHtml(i.flow, "ol")],
+      ["AI platforms", has(i.platforms) && tableHtml(["Category", "Options", "Role"], i.platforms), "Platforms"],
+      ["DevOps integrations", has(i.integrations) && tableHtml(["System or tool", "Integration point"], i.integrations)],
+      ["Context and data sources", has(i.context) && '<ul class="chips">' +
+        i.context.map(function (c) { return "<li>" + fmt(c) + "</li>"; }).join("") + "</ul>"],
+      ["Tools the AI may call", has(i.tools) && listHtml(i.tools)],
+      ["Expected benefits", has(i.benefits) && listHtml(i.benefits)],
+      ["Safety and guardrails", has(i.security) && listHtml(i.security), "Safety"],
+      ["Alternative approaches", has(i.variations) && listHtml(i.variations)],
+      ["Cost considerations", i.cost && "<p>" + fmt(i.cost) + "</p>"],
+      ["Future implementation", has(i.future) && listHtml(i.future)],
+      ["Transfer to a related idea", has(i.related) && transfersHtml(i), "Related"]
+    ].filter(function (s) { return s[1]; });
   }
 
   function modalHtml(i) {
-    var h = "";
-
-    h += '<div class="modal-head"><div>' +
-      '<div class="m-num">IDEA ' + pad(i.num) + " · " + esc(dirName(i)) + "</div>" +
+    var sections = sheetSections(i);
+    return '<div class="modal-head"><div class="m-where">' + bullet(i.area) +
+      "<span>" + esc(i.area) + ", idea " + pad(i.num) + "</span></div>" +
       '<h2 id="modal-title">' + esc(i.name) + "</h2>" +
-      '<div class="m-tags"><span class="area-tag">' + esc(i.area) + "</span>" +
-      '<span class="area-tag">Complexity: ' + esc(i.complexity) + "</span>" +
-      '<span class="area-tag">Automation: ' + esc(i.automation) + "</span></div></div>" +
-      '<button class="modal-close" id="modal-close" aria-label="Close">' +
-      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>';
-
-    h += '<div class="modal-body">';
-
-    h += '<div class="m-section"><h4>TL;DR</h4><p>' + fmt(i.tldr) + "</p>" +
-      '<p class="impact-note"><b>Why it matters:</b> ' + fmt(i.impact) + "</p></div>";
-
-    h += '<div class="m-section"><h4>Problem</h4><p>' + fmt(i.problem_intro) + "</p>" +
-      listHtml(i.problem) + "</div>";
-
-    h += '<div class="m-section"><h4>AI Opportunity</h4>' +
-      tableHtml(["AI capability", "How it helps"], i.capabilities) + "</div>";
-
-    h += '<div class="m-section"><h4>Proposed Solution</h4><p>' + fmt(i.solution) + "</p><ol>" +
-      i.steps.map(function (s) { return "<li><b>" + fmt(s[0]) + "</b> — " + fmt(s[1]) + "</li>"; }).join("") +
-      "</ol><p class='dim'><b>Human-in-the-loop:</b> " + fmt(i.hitl) + "</p></div>";
-
-    h += '<div class="m-section"><h4>Architecture</h4>' +
-      '<div class="m-diagram"><div class="diag-title">high-level flow</div><pre>' + esc(i.diagram) + "</pre></div></div>";
-
-    h += '<div class="m-section"><h4>Components</h4>' +
-      tableHtml(["Component", "Responsibility"], i.components) +
-      "<h4 style='margin-top:24px'>Data Flow</h4><ol>" +
-      i.flow.map(function (f) { return "<li>" + fmt(f) + "</li>"; }).join("") + "</ol></div>";
-
-    h += '<div class="m-section"><h4>AI Platforms</h4>' +
-      tableHtml(["Category", "Options", "Role"], i.platforms) + "</div>";
-
-    h += '<div class="m-section"><h4>DevOps Integrations</h4>' +
-      tableHtml(["System / tool", "Integration point"], i.integrations) + "</div>";
-
-    h += '<div class="m-section"><h4>Context &amp; Data Sources</h4><div class="chips">' +
-      i.context.map(function (c) { return '<span class="chip">' + esc(c) + "</span>"; }).join("") + "</div></div>";
-
-    if (i.tools && i.tools.length) {
-      h += '<div class="m-section"><h4>Tools the AI may call</h4>' + listHtml(i.tools) + "</div>";
-    }
-
-    h += '<div class="m-section"><h4>Expected Benefits</h4>' + listHtml(i.benefits) + "</div>";
-    h += '<div class="m-section"><h4>Safety &amp; Guardrails</h4>' + listHtml(i.security) + "</div>";
-
-    if (i.variations) {
-      h += '<div class="m-section"><h4>Alternative Approaches</h4>' + listHtml(i.variations) + "</div>";
-    }
-    if (i.cost) {
-      h += '<div class="m-section"><h4>Cost Considerations</h4><p class="dim">' + fmt(i.cost) + "</p></div>";
-    }
-
-    h += '<div class="m-section"><h4>Future Implementation</h4>' + listHtml(i.future) + "</div>";
-
-    if (i.related && i.related.length) {
-      h += '<div class="m-section"><h4>Related Ideas</h4><div class="chips">' +
-        i.related.map(function (r) {
-          return '<button class="chip clickable" data-related="' + r.num + '">' +
-            pad(r.num) + " · " + esc(r.name) + "</button>";
-        }).join("") + "</div></div>";
-    }
-
-    h += "</div>";
-
-    h += '<div class="modal-foot">' +
-      '<div class="mf-left">' +
-      '<div class="m-nav" aria-label="Idea navigation">' +
-      '<button class="m-nav-btn" id="modal-prev" aria-label="Previous idea">&#8249;</button>' +
+      '<button type="button" class="modal-close" id="modal-close" aria-label="Close">' +
+      '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M19 5 5 19M5 5l14 14"/></svg></button></div>' +
+      '<div class="m-facts">' + gauge(i) + "<span>" + esc(i.automation) + "</span>" +
+      '<span class="dim">Architecture documented, no implementation yet</span></div>' +
+      '<div class="m-jump" role="group" aria-label="Jump to a section">' + sections.map(function (s, n) {
+        return s[2] ? '<button type="button" data-jump="' + n + '">' + s[2] + "</button>" : "";
+      }).join("") + "</div>" +
+      '<div class="modal-body"><div class="m-section"><p class="m-lead">' + fmt(i.tldr) + "</p>" +
+      "<p><b>Why it matters:</b> " + fmt(i.impact) + "</p></div>" +
+      sections.map(function (s, n) {
+        return '<section class="m-section" id="m-section-' + n + '"><h3>' + s[0] + "</h3>" + s[1] + "</section>";
+      }).join("") + "</div>" +
+      '<div class="modal-foot"><div class="m-nav">' +
+      '<button type="button" class="icon-btn" id="modal-prev" aria-label="Previous idea"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>' +
       '<span class="m-nav-count">' + pad(i.num) + " / " + pad(IDEAS.length) + "</span>" +
-      '<button class="m-nav-btn" id="modal-next" aria-label="Next idea">&#8250;</button>' +
-      "</div>" +
-      '<span class="result-count" style="margin:0">📐 architecture documented · no implementation yet</span>' +
-      "</div>" +
-      '<div class="links">' +
-      '<button class="pill" id="copy-link" type="button">copy link</button>' +
-      '<a class="pill" href="' + ghUrl(i, "README.md") + '" target="_blank" rel="noopener">README.md ↗</a>' +
-      '<a class="pill" href="' + ghUrl(i, "architecture/architecture.md") + '" target="_blank" rel="noopener">architecture.md ↗</a>' +
-      "</div></div>";
-
-    return h;
+      '<button type="button" class="icon-btn" id="modal-next" aria-label="Next idea"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>' +
+      '<div class="links"><button id="copy-link" type="button">Copy link</button>' +
+      '<a class="readme" href="' + ghUrl(i, "README.md") + '" target="_blank" rel="noopener">README ↗</a>' +
+      '<a href="' + ghUrl(i, "architecture/architecture.md") + '" target="_blank" rel="noopener">Architecture ↗</a></div></div>';
   }
 
   function stepIdea(delta) {
@@ -307,7 +326,10 @@
 
   /* Keep Tab / Shift+Tab inside the open dialog */
   function trapFocus(e) {
-    var items = $("modal").querySelectorAll("button, a[href]");
+    var items = Array.prototype.filter.call(
+      $("modal").querySelectorAll("button, a[href], [tabindex='0']"),
+      function (el) { return el.offsetParent !== null; } // skip links hidden on phones
+    );
     var first = items[0], last = items[items.length - 1];
     var inside = $("modal").contains(document.activeElement);
     if (e.shiftKey && (!inside || document.activeElement === first)) {
@@ -320,28 +342,26 @@
   }
 
   function copyIdeaLink(btn) {
-    var url = location.href;
     var done = function (ok) {
-      var original = "copy link";
-      btn.textContent = ok ? "copied ✓" : "copy failed";
-      setTimeout(function () { btn.textContent = original; }, 1400);
+      btn.textContent = ok ? "Copied" : "Copy failed";
+      setTimeout(function () { btn.textContent = "Copy link"; }, 1400);
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(false); });
+      navigator.clipboard.writeText(location.href).then(function () { done(true); }, function () { done(false); });
     } else {
       done(false);
     }
   }
 
   function openModal(num, pushHash) {
-    var idea = IDEAS.find(function (x) { return x.num === num; });
+    var idea = byNum(num);
     if (!idea) return;
     if (!document.body.classList.contains("modal-open")) lastFocus = document.activeElement;
     currentIdea = num;
+    $("modal").setAttribute("data-line", letter(idea.area).toLowerCase());
     $("modal-content").innerHTML = modalHtml(idea);
     $("modal-overlay").classList.add("open");
     document.body.classList.add("modal-open");
-    $("modal-overlay").scrollTop = 0;
     $("modal").scrollTop = 0;
     $("modal-close").focus();
     if (pushHash !== false) {
@@ -354,10 +374,10 @@
     document.body.classList.remove("modal-open");
     if (keepHash !== true) history.replaceState(null, "", location.pathname + location.search);
     currentIdea = null;
-    if (lastFocus && lastFocus.focus) lastFocus.focus();
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   }
 
-  /* ---------- UI polish: mobile menu, scroll-spy, reveal, counters, terminal ---------- */
+  /* ---------- header: mobile menu, theme, scroll-spy ---------- */
 
   var prefersReducedMotion = window.matchMedia &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -365,159 +385,306 @@
   function initMobileMenu() {
     var toggle = $("nav-toggle");
     var menu = $("mobile-menu");
-    if (!toggle || !menu) return;
-    toggle.addEventListener("click", function () {
-      var open = menu.classList.toggle("open");
+    function set(open) {
+      menu.classList.toggle("open", open);
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
       toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    }
+    toggle.addEventListener("click", function () { set(!menu.classList.contains("open")); });
+    menu.addEventListener("click", function (e) { if (e.target.closest("a")) set(false); });
+  }
+
+  function initTheme() {
+    var btn = $("theme-toggle");
+    var root = document.documentElement;
+    var system = window.matchMedia("(prefers-color-scheme: dark)");
+    function isDark() {
+      var set = root.getAttribute("data-theme");
+      return set ? set === "dark" : system.matches;
+    }
+    function label() {
+      btn.setAttribute("aria-label", "Switch to " + (isDark() ? "light" : "dark") + " theme");
+    }
+    btn.addEventListener("click", function () {
+      var next = isDark() ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("theme", next); } catch (e) { /* not saved: lasts for this visit */ }
+      label();
     });
-    menu.addEventListener("click", function (e) {
-      if (e.target.closest("a")) {
-        menu.classList.remove("open");
-        toggle.setAttribute("aria-expanded", "false");
-        toggle.setAttribute("aria-label", "Open menu");
-      }
-    });
+    if (system.addEventListener) system.addEventListener("change", label);
+    label();
   }
 
   function initScrollSpy() {
-    var links = Array.prototype.slice.call(
-      document.querySelectorAll(".site-nav a.nav-link[href^='#']")
-    );
-    var byId = {};
-    links.forEach(function (l) { byId[l.getAttribute("href").slice(1)] = l; });
+    var links = Array.prototype.slice.call(document.querySelectorAll(".site-nav a.nav-link"));
     if (!("IntersectionObserver" in window)) return;
     var spy = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
-        var link = byId[entry.target.id];
-        if (!link) return;
-        if (entry.isIntersecting) {
-          links.forEach(function (l) { l.classList.remove("active"); });
-          link.classList.add("active");
-        }
+        if (!entry.isIntersecting) return;
+        links.forEach(function (l) {
+          l.classList.toggle("active", l.getAttribute("href") === "#" + entry.target.id);
+        });
       });
     }, { rootMargin: "-40% 0px -55% 0px" });
-    Object.keys(byId).forEach(function (id) {
-      var section = document.getElementById(id);
-      if (section) spy.observe(section);
-    });
+    links.forEach(function (l) { spy.observe($(l.getAttribute("href").slice(1))); });
   }
 
-  function initReveal() {
-    if (prefersReducedMotion || !("IntersectionObserver" in window)) return;
-    var targets = document.querySelectorAll(
-      ".hero-badges, .hero .display, .hero-sub, .hero-actions, .terminal, " +
-      ".section-head, .hairline-grid, .catalog-toolbar, .author-card, .cta, .marquee, .demo-terminal, .atlas-grid"
-    );
-    var observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("in");
-          observer.unobserve(entry.target);
-        }
+  /* ---------- network map ---------- */
+
+  /* Track corners for the wide (desktop) and tall (phone and tablet) maps.
+     Stations are not placed by hand: placeStations() spreads each area's ideas
+     along its track, so new ideas appear without touching these numbers. */
+  var MAPS = {
+    wide: {
+      w: 1240, h: 490,
+      labelX: { "SRE": 836, "Agentic DevOps": 1012 }, // short lines sit bottom right; the rest are named at x = 16
+      tracks: {
+        "CI/CD": [[236, 34], [500, 34], [686, 220], [800, 220], [862, 282], [1220, 282]],
+        "Kubernetes": [[236, 96], [622, 96], [684, 34], [1220, 34]],
+        "IaC": [[236, 158], [688, 158], [750, 96], [1220, 96]],
+        "Observability & SRE": [[236, 220], [654, 220], [716, 158], [910, 158], [1158, 406], [1220, 406]],
+        "Cloud": [[236, 282], [440, 282], [502, 344], [1220, 344]],
+        "DevSecOps": [[236, 344], [464, 344], [526, 406], [1070, 406]],
+        "Developer Experience": [[236, 406], [400, 406], [462, 468], [790, 468]],
+        "Platform Engineering": [[236, 468], [300, 468], [486, 282], [800, 282], [862, 220], [1220, 220]],
+        "SRE": [[906, 468], [952, 468]],
+        "Agentic DevOps": [[1172, 468], [1218, 468]]
+      }
+    },
+    tall: {
+      w: 360, h: 736,
+      tracks: {
+        "CI/CD": [[24, 60], [24, 250], [157.5, 383.5], [157.5, 716]],
+        "Kubernetes": [[68.5, 60], [68.5, 330], [24, 374.5], [24, 640]],
+        "IaC": [[113, 60], [113, 375], [68.5, 419.5], [68.5, 640]],
+        "Observability & SRE": [[157.5, 60], [157.5, 355], [113, 399.5], [113, 716]],
+        "Cloud": [[202, 60], [202, 260], [246.5, 304.5], [246.5, 580]],
+        "DevSecOps": [[246.5, 60], [246.5, 225], [291, 269.5], [291, 580]],
+        "Developer Experience": [[291, 60], [291, 180], [335.5, 224.5], [335.5, 500]],
+        "Platform Engineering": [[335.5, 60], [335.5, 130], [202, 263.5], [202, 580]],
+        "SRE": [[246.5, 670], [246.5, 716]],
+        "Agentic DevOps": [[313, 670], [313, 716]]
+      }
+    }
+  };
+
+  var STATION_R = 13;
+  var tallMap = window.matchMedia("(max-width: 1040px)");
+  var stations = {}; // idea number -> { x, y } on the current map
+
+  /* Polyline to path data, with the corners rounded off */
+  function trackPath(pts) {
+    var d = "M" + pts[0].join(" ");
+    for (var i = 1; i < pts.length - 1; i++) {
+      var a = pts[i - 1], p = pts[i], b = pts[i + 1];
+      var cut = function (q) {
+        var len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+        var t = Math.min(16, len / 2) / len;
+        return (p[0] + (q[0] - p[0]) * t) + " " + (p[1] + (q[1] - p[1]) * t);
+      };
+      d += "L" + cut(a) + "Q" + p.join(" ") + " " + cut(b);
+    }
+    return d + "L" + pts[pts.length - 1].join(" ");
+  }
+
+  /* Spread each area's stations evenly along its track, skipping crossings */
+  function placeStations(svg, areas) {
+    var samples = {};
+    areas.forEach(function (area) {
+      var path = svg.querySelector('.track[data-area="' + area + '"]');
+      var len = path.getTotalLength();
+      samples[area] = [];
+      for (var s = 0; s <= len; s += 4) samples[area].push(path.getPointAtLength(s));
+    });
+    stations = {};
+    areas.forEach(function (area) {
+      var ideas = IDEAS.filter(function (i) { return i.area === area; });
+      var clear = samples[area].filter(function (p) {
+        return areas.every(function (other) {
+          return other === area || samples[other].every(function (q) {
+            return Math.abs(p.x - q.x) > 23 || Math.hypot(p.x - q.x, p.y - q.y) > 23;
+          });
+        });
       });
-    }, { threshold: 0.12 });
-    Array.prototype.forEach.call(targets, function (el, idx) {
-      el.classList.add("reveal");
-      el.style.setProperty("--reveal-delay", Math.min(idx % 4, 3) * 60 + "ms");
-      observer.observe(el);
-    });
-  }
-
-  function initStatCounters() {
-    if (prefersReducedMotion) return;
-    var nums = document.querySelectorAll(".stat .num");
-    if (!nums.length || !("IntersectionObserver" in window)) return;
-    var observer = new IntersectionObserver(function (entries) {
-      if (!entries.some(function (e) { return e.isIntersecting; })) return;
-      observer.disconnect();
-      Array.prototype.forEach.call(nums, function (el) {
-        var m = el.innerHTML.match(/^\s*(\d+)([\s\S]*)$/);
-        if (!m) return;
-        var target = parseInt(m[1], 10);
-        var rest = m[2];
-        var start = null;
-        var duration = 900;
-        function tick(ts) {
-          if (start === null) start = ts;
-          var p = Math.min((ts - start) / duration, 1);
-          var eased = 1 - Math.pow(1 - p, 3);
-          el.innerHTML = Math.round(target * eased) + rest;
-          if (p < 1) requestAnimationFrame(tick);
-        }
-        requestAnimationFrame(tick);
+      ideas.forEach(function (idea, n) {
+        var at = ideas.length === 1 ? 0.5 : n / (ideas.length - 1);
+        var p = clear[Math.round(at * (clear.length - 1))];
+        stations[idea.num] = { x: p.x, y: p.y };
       });
-    }, { threshold: 0.4 });
-    observer.observe(document.querySelector(".stats"));
-  }
-
-  function initTerminalReveal() {
-    if (prefersReducedMotion) return;
-    var body = document.querySelector(".terminal-body");
-    if (!body) return;
-    var nodes = Array.prototype.slice.call(body.childNodes);
-    var lines = [[]];
-    nodes.forEach(function (n) {
-      if (n.nodeName === "BR") lines.push([]);
-      else lines[lines.length - 1].push(n);
-    });
-    body.innerHTML = "";
-    lines.forEach(function (lineNodes, idx) {
-      var span = document.createElement("span");
-      span.className = "t-line";
-      span.style.setProperty("--l", idx);
-      lineNodes.forEach(function (n) { span.appendChild(n); });
-      body.appendChild(span);
-      if (idx < lines.length - 1) body.appendChild(document.createElement("br"));
     });
   }
 
+  function lineNameSvg(area, map) {
+    var start = map.tracks[area][0];
+    var tall = !map.labelX; // the tall map has room for the letter only, above the line
+    var x = tall ? start[0] : map.labelX[area] || 16;
+    var y = tall ? start[1] - 38 : start[1];
+    return '<g class="line-name" tabindex="0" role="button" data-area="' + esc(area) + '"' + lineAttr(area) +
+      ' aria-label="Show the ' + esc(area) + ' ideas in the catalog">' +
+      (tall ? "" : '<rect x="' + (x - 16) + '" y="' + (y - 18) + '" width="' + (map.labelX && map.labelX[area] ? 150 : 210) + '" height="36" fill="transparent"/>') +
+      '<circle cx="' + x + '" cy="' + y + '" r="14"/>' +
+      '<text class="letter" x="' + x + '" y="' + (y + 6) + '">' + letter(area) + "</text>" +
+      (tall ? "" : '<text class="name" x="' + (x + 24) + '" y="' + (y + 6) + '">' + esc(area) + "</text>") + "</g>";
+  }
 
+  function renderMap() {
+    var svg = $("metro");
+    var map = MAPS[tallMap.matches ? "tall" : "wide"];
+    var areas = usedAreas().filter(function (a) { return map.tracks[a]; });
+    svg.setAttribute("viewBox", "0 0 " + map.w + " " + map.h);
 
-  /* ---------- living demos (animated, looping terminal walk-throughs) ---------- */
+    svg.innerHTML = areas.map(function (a) {
+      var d = trackPath(map.tracks[a]);
+      return '<g><path class="casing" d="' + d + '"/><path class="track" id="track-' + letter(a) +
+        '" data-area="' + esc(a) + '"' + lineAttr(a) + ' d="' + d + '"/></g>';
+    }).join("");
+    placeStations(svg, areas);
 
+    // three trains shuttle back and forth
+    var trains = prefersReducedMotion ? "" : [["C", 38], ["O", 46], ["P", 31]].map(function (t) {
+      return '<rect class="train" x="-15" y="-6" width="30" height="12" rx="4"><animateMotion dur="' + t[1] +
+        's" repeatCount="indefinite" rotate="auto" calcMode="linear" keyPoints="0;1;0" keyTimes="0;0.5;1">' +
+        '<mpath href="#track-' + t[0] + '"/></animateMotion></rect>';
+    }).join("");
+
+    svg.insertAdjacentHTML("beforeend", trains + '<g id="transfers"></g>' +
+      areas.map(function (a) { return lineNameSvg(a, map); }).join("") +
+      IDEAS.filter(function (i) { return stations[i.num]; }).map(function (i) {
+        var p = stations[i.num];
+        return '<g class="station" tabindex="0" role="button" data-idea="' + i.num + '" transform="translate(' +
+          p.x.toFixed(1) + " " + p.y.toFixed(1) + ')" aria-label="Idea ' + pad(i.num) + ": " + esc(i.name) + '">' +
+          '<circle class="hit" r="21"/><circle class="dot" r="' + STATION_R + '"/><text y="4.8">' + i.num + "</text></g>";
+      }).join(""));
+  }
+
+  function showSign(idea) {
+    $("map-sign-inner").innerHTML = bullet(idea.area) +
+      "<div><b>" + pad(idea.num) + "&ensp;" + esc(idea.name) + "</b><p>" + fmt(idea.tldr) + "</p></div>" +
+      '<div class="transfers">Related' + idea.related.map(function (r) {
+        var other = byNum(r.num);
+        return other ? bullet(other.area, r.num) : "";
+      }).join("") + "</div>";
+  }
+
+  /* Light up a station: its line, its related ideas, and the sign below the map */
+  function focusStation(num) {
+    var svg = $("metro");
+    var idea = byNum(num);
+    var linked = idea ? idea.related.map(function (r) { return r.num; }).filter(function (n) { return stations[n]; }) : [];
+    svg.classList.toggle("focused", !!idea);
+    Array.prototype.forEach.call(svg.querySelectorAll(".station"), function (el) {
+      var n = +el.getAttribute("data-idea");
+      el.classList.toggle("current", n === num);
+      el.classList.toggle("linked", linked.indexOf(n) !== -1);
+    });
+    Array.prototype.forEach.call(svg.querySelectorAll(".track"), function (el) {
+      el.classList.toggle("on", !!idea && el.getAttribute("data-area") === idea.area);
+    });
+    $("transfers").innerHTML = linked.map(function (n) {
+      var a = stations[num], b = stations[n];
+      return '<path class="transfer" d="M' + a.x + " " + a.y + "L" + b.x + " " + b.y + '"/>';
+    }).join("");
+    if (idea) showSign(idea);
+  }
+
+  function initMap() {
+    var svg = $("metro");
+    renderMap();
+    showSign(IDEAS[0]);
+    $("map-key").innerHTML = usedAreas().map(function (a) {
+      return '<button type="button" data-area="' + esc(a) + '">' + bullet(a) + esc(a) + "</button>";
+    }).join("");
+
+    function numAt(e) {
+      var el = e.target.closest(".station");
+      return el ? +el.getAttribute("data-idea") : null;
+    }
+    function activate(e) {
+      var num = numAt(e);
+      var name = e.target.closest("[data-area]:not(.track)");
+      if (num) openModal(num);
+      else if (name) {
+        setArea(name.getAttribute("data-area"));
+        $("catalog").scrollIntoView();
+      }
+    }
+    svg.addEventListener("click", activate);
+    $("map-key").addEventListener("click", activate);
+    svg.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      activate(e);
+    });
+    svg.addEventListener("pointerover", function (e) {
+      if (e.pointerType !== "touch") focusStation(numAt(e));
+    });
+    svg.addEventListener("pointerleave", function () { focusStation(null); });
+    svg.addEventListener("focusin", function (e) { focusStation(numAt(e)); });
+    svg.addEventListener("focusout", function () { focusStation(null); });
+    if (tallMap.addEventListener) tallMap.addEventListener("change", renderMap);
+  }
+
+  /* ---------- living demos (looping terminal walk-throughs) ---------- */
+
+  var STAGES = ["Trigger", "Collect", "Diagnose", "Propose", "Human review"];
+
+  /* Each line is [stage index, html] */
   var DEMOS = [
     {
-      title: "ai-devops — idea 02 · kubernetes troubleshooter",
+      idea: 1,
       lines: [
-        '<span class="t-prompt">$</span> <span class="t-cmd">ai-devops k8s investigate --pod checkout-api-7f2</span>',
-        '<span class="t-ok">✔</span> events: <span class="t-val">CrashLoopBackOff · 12 restarts in 34 min</span>',
-        '<span class="t-ok">✔</span> logs: <span class="t-val">tail 2,000 → 41 relevant</span> <span class="t-dim">· secrets redacted</span>',
-        '<span class="t-ok">✔</span> owner chain: <span class="t-arg">deploy/checkout-api → replicaset → pod</span>',
-        '<span class="t-dim">&nbsp;</span>',
-        '&nbsp;&nbsp;<span class="t-key">root cause</span>&nbsp;&nbsp;<span class="t-val">liveness probe targets :8080</span>',
-        '&nbsp;&nbsp;<span class="t-key">evidence</span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="t-val">container listens on :3000 (NODE_PORT)</span>',
-        '&nbsp;&nbsp;<span class="t-key">suggestion</span>&nbsp;&nbsp;<span class="t-val">probe port 3000 · path /healthz</span>',
-        '<span class="t-dim">&nbsp;</span>',
-        '<span class="t-dim">→ fix drafted as PR #847 — awaiting human review</span>'
+        [0, '<span class="t-prompt">$</span> <span class="t-cmd">ai-devops analyze --pipeline 1874</span>'],
+        [1, '<span class="t-ok">✔</span> logs: 14,203 lines → 38 relevant <span class="t-dim">· secrets redacted</span>'],
+        [1, '<span class="t-ok">✔</span> context: <span class="t-arg">commit 9f2c1e · lockfile diff · 3 similar past failures</span>'],
+        [1, "&nbsp;"],
+        [2, '&nbsp;&nbsp;<span class="t-key">root cause</span>&nbsp;&nbsp;redis connection pool exhausted'],
+        [2, '&nbsp;&nbsp;<span class="t-key">evidence</span>&nbsp;&nbsp;&nbsp;&nbsp;checkout-api/pod-7f2 · OOMKilled · exit 137'],
+        [3, '&nbsp;&nbsp;<span class="t-key">suggestion</span>&nbsp;&nbsp;bump pool size 10 → 25 · add readiness probe'],
+        [3, "&nbsp;"],
+        [4, '<span class="t-dim">→ fix drafted as PR #512, awaiting human review</span>']
       ]
     },
     {
-      title: "ai-devops — idea 21 · terraform plan explainer",
+      idea: 2,
       lines: [
-        '<span class="t-prompt">$</span> <span class="t-cmd">ai-devops tf explain --plan main.tfplan</span>',
-        '<span class="t-ok">✔</span> parsed: <span class="t-val">42 resources · 3 to change · 1 to replace</span>',
-        '<span class="t-ok">✔</span> policy check: <span class="t-val">0 violations</span> <span class="t-dim">· state backup verified</span>',
-        '<span class="t-dim">&nbsp;</span>',
-        '&nbsp;&nbsp;<span class="t-key">⚠ replace</span>&nbsp;&nbsp;&nbsp;<span class="t-val">aws_instance.web (ami-0a1b → ami-0c2d)</span>',
-        '&nbsp;&nbsp;<span class="t-key">impact</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="t-val">~2 min downtime · public IP changes</span>',
-        '&nbsp;&nbsp;<span class="t-key">suggestion</span>&nbsp;&nbsp;<span class="t-val">create_before_destroy + elastic IP</span>',
-        '<span class="t-dim">&nbsp;</span>',
-        '<span class="t-dim">→ explanation posted to PR #311 — awaiting human review</span>'
+        [0, '<span class="t-prompt">$</span> <span class="t-cmd">ai-devops k8s investigate --pod checkout-api-7f2</span>'],
+        [1, '<span class="t-ok">✔</span> events: CrashLoopBackOff · 12 restarts in 34 min'],
+        [1, '<span class="t-ok">✔</span> logs: tail 2,000 → 41 relevant <span class="t-dim">· secrets redacted</span>'],
+        [1, '<span class="t-ok">✔</span> owner chain: <span class="t-arg">deploy/checkout-api → replicaset → pod</span>'],
+        [1, "&nbsp;"],
+        [2, '&nbsp;&nbsp;<span class="t-key">root cause</span>&nbsp;&nbsp;liveness probe targets :8080'],
+        [2, '&nbsp;&nbsp;<span class="t-key">evidence</span>&nbsp;&nbsp;&nbsp;&nbsp;container listens on :3000 (NODE_PORT)'],
+        [3, '&nbsp;&nbsp;<span class="t-key">suggestion</span>&nbsp;&nbsp;probe port 3000 · path /healthz'],
+        [3, "&nbsp;"],
+        [4, '<span class="t-dim">→ fix drafted as PR #847, awaiting human review</span>']
       ]
     },
     {
-      title: "ai-devops — idea 36 · postmortem generator",
+      idea: 21,
       lines: [
-        '<span class="t-prompt">$</span> <span class="t-cmd">ai-devops postmortem --incident INC-2291 --window 4h</span>',
-        '<span class="t-ok">✔</span> timeline: <span class="t-val">14 events from PagerDuty + Slack + deploys</span>',
-        '<span class="t-ok">✔</span> factors: <span class="t-val">3 contributing · blast radius: checkout + cart</span>',
-        '<span class="t-ok">✔</span> similar past incidents: <span class="t-arg">2 (2025-Q3)</span>',
-        '<span class="t-dim">&nbsp;</span>',
-        '&nbsp;&nbsp;<span class="t-key">impact</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="t-val">23 min degraded checkout · 1,140 users</span>',
-        '&nbsp;&nbsp;<span class="t-key">action items</span>&nbsp;<span class="t-val">5 drafted · owners from CODEOWNERS</span>',
-        '<span class="t-dim">&nbsp;</span>',
-        '<span class="t-dim">→ draft ready in /postmortems/INC-2291.md — for human edit &amp; sign-off</span>'
+        [0, '<span class="t-prompt">$</span> <span class="t-cmd">ai-devops tf explain --plan main.tfplan</span>'],
+        [1, '<span class="t-ok">✔</span> parsed: 42 resources · 3 to change · 1 to replace'],
+        [1, '<span class="t-ok">✔</span> policy check: 0 violations <span class="t-dim">· state backup verified</span>'],
+        [1, "&nbsp;"],
+        [2, '&nbsp;&nbsp;<span class="t-key">⚠ replace</span>&nbsp;&nbsp;&nbsp;aws_instance.web (ami-0a1b → ami-0c2d)'],
+        [2, '&nbsp;&nbsp;<span class="t-key">impact</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;~2 min downtime · public IP changes'],
+        [3, '&nbsp;&nbsp;<span class="t-key">suggestion</span>&nbsp;&nbsp;create_before_destroy + elastic IP'],
+        [3, "&nbsp;"],
+        [4, '<span class="t-dim">→ explanation posted to PR #311, awaiting human review</span>']
+      ]
+    },
+    {
+      idea: 36,
+      lines: [
+        [0, '<span class="t-prompt">$</span> <span class="t-cmd">ai-devops postmortem --incident INC-2291 --window 4h</span>'],
+        [1, '<span class="t-ok">✔</span> timeline: 14 events from PagerDuty + Slack + deploys'],
+        [1, '<span class="t-ok">✔</span> similar past incidents: <span class="t-arg">2 (2025-Q3)</span>'],
+        [2, '<span class="t-ok">✔</span> factors: 3 contributing · blast radius: checkout + cart'],
+        [2, "&nbsp;"],
+        [2, '&nbsp;&nbsp;<span class="t-key">impact</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;23 min degraded checkout · 1,140 users'],
+        [3, '&nbsp;&nbsp;<span class="t-key">action items</span>&nbsp;&nbsp;5 drafted · owners from CODEOWNERS'],
+        [3, "&nbsp;"],
+        [4, '<span class="t-dim">→ draft ready in /postmortems/INC-2291.md, for human edit &amp; sign-off</span>']
       ]
     }
   ];
@@ -526,19 +693,11 @@
 
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
-  function renderDemoTabs() {
-    var el = $("demo-tabs");
-    if (!el) return;
-    var labels = ["idea 02 · k8s troubleshooter", "idea 21 · tf plan explainer", "idea 36 · postmortem generator"];
-    el.innerHTML = DEMOS.map(function (d, i) {
-      return '<button role="tab" aria-selected="' + (i === 0 ? "true" : "false") +
-        '" data-demo="' + i + '" class="' + (i === 0 ? "active" : "") + '">' + labels[i] + "</button>";
-    }).join("");
-    el.onclick = function (e) {
-      var btn = e.target.closest("button[data-demo]");
-      if (!btn) return;
-      playDemo(parseInt(btn.getAttribute("data-demo"), 10));
-    };
+  function setStage(stage) {
+    Array.prototype.forEach.call($("journey").children, function (li, i) {
+      li.classList.toggle("done", i < stage);
+      li.classList.toggle("here", i === stage);
+    });
   }
 
   async function playDemo(idx) {
@@ -546,149 +705,110 @@
     demoIdx = idx;
     var demo = DEMOS[idx];
     var body = $("demo-body");
-    if (!body) return;
-    $("demo-title").textContent = demo.title;
-    Array.prototype.forEach.call(document.querySelectorAll("#demo-tabs button"), function (t, i) {
+    $("demo-title").textContent = "Sample run: " + byNum(demo.idea).name;
+    Array.prototype.forEach.call($("demo-tabs").children, function (t, i) {
       t.classList.toggle("active", i === idx);
-      t.setAttribute("aria-selected", i === idx ? "true" : "false");
+      t.setAttribute("aria-pressed", i === idx ? "true" : "false");
     });
-    body.innerHTML = "";
 
     if (prefersReducedMotion || !demoInView) {
-      body.innerHTML = demo.lines.join("<br>") + '<span class="cursor"></span>';
+      body.innerHTML = demo.lines.map(function (l) { return l[1]; }).join("<br>");
+      setStage(STAGES.length - 1);
       return;
     }
 
+    body.innerHTML = "";
     for (var i = 0; i < demo.lines.length; i++) {
       if (token !== demoToken) return;
-      if (i > 0) body.appendChild(document.createElement("br"));
+      setStage(demo.lines[i][0]);
+      var span = document.createElement("span");
+      span.innerHTML = demo.lines[i][1];
       if (i === 0) {
         // command line: type it out character by character
-        var wrap = document.createElement("span");
-        wrap.innerHTML = demo.lines[0];
-        var target = wrap.querySelector(".t-cmd");
+        var target = span.querySelector(".t-cmd");
         var cmdText = target.textContent;
         target.textContent = "";
-        body.appendChild(wrap);
+        body.appendChild(span);
         for (var c = 0; c < cmdText.length; c++) {
           if (token !== demoToken) return;
           target.textContent += cmdText[c];
           await sleep(24);
         }
       } else {
-        var span = document.createElement("span");
         span.className = "demo-line";
-        span.innerHTML = demo.lines[i];
+        body.appendChild(document.createElement("br"));
         body.appendChild(span);
-        await sleep(i === demo.lines.length - 1 ? 500 : 430);
+        await sleep(480);
       }
     }
-    body.appendChild(document.createElement("br"));
-    var cur = document.createElement("span");
-    cur.className = "cursor";
-    body.appendChild(cur);
+    if (token !== demoToken) return;
+    body.insertAdjacentHTML("beforeend", '<br><span class="cursor"></span>');
 
-    // hold, then loop like a gif
+    // hold, then loop
     await sleep(5200);
     if (token === demoToken && demoInView && !document.hidden) playDemo(idx);
   }
 
   function initDemos() {
-    if (!$("demo-body")) return;
-    renderDemoTabs();
-    if (!("IntersectionObserver" in window)) {
-      $("demo-body").innerHTML = DEMOS[0].lines.join("<br>") + '<span class="cursor"></span>';
-      $("demo-title").textContent = DEMOS[0].title;
-      return;
-    }
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        demoInView = entry.isIntersecting;
-        if (entry.isIntersecting) playDemo(demoIdx);
-        else demoToken++; // stop playback while off-screen
-      });
-    }, { threshold: 0.25 });
-    io.observe($("demo-body"));
+    $("journey").innerHTML = STAGES.map(function (s) { return "<li>" + s + "</li>"; }).join("");
+    $("demo-tabs").innerHTML = DEMOS.map(function (d, i) {
+      var idea = byNum(d.idea);
+      return '<button type="button" data-demo="' + i + '">' + bullet(idea.area, d.idea) +
+        esc(idea.name.replace(/^AI /, "")) + "</button>";
+    }).join("");
+    $("demo-tabs").addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-demo]");
+      if (btn) playDemo(+btn.getAttribute("data-demo"));
+    });
+    playDemo(0);
+    if (!("IntersectionObserver" in window)) return;
+    new IntersectionObserver(function (entries) {
+      var inView = entries[entries.length - 1].isIntersecting;
+      if (inView === demoInView) return;
+      demoInView = inView;
+      if (inView) playDemo(demoIdx);
+      else demoToken++; // stop playback while off-screen
+    }, { threshold: 0.25 }).observe($("demo-body"));
     document.addEventListener("visibilitychange", function () {
       if (!document.hidden && demoInView) playDemo(demoIdx);
       else demoToken++;
     });
   }
 
-  /* ---------- idea atlas (70-cell mosaic, colored by area) ---------- */
+  /* ---------- random idea: the counter flips, then the idea opens ---------- */
 
-  var AREA_COLORS = {
-    "CI/CD": "ac-teal",
-    "Kubernetes": "ac-charcoal",
-    "IaC": "ac-deepteal",
-    "Cloud": "ac-graphite",
-    "Observability & SRE": "ac-outlineaqua",
-    "SRE": "ac-amidtone",
-    "DevSecOps": "ac-warmgray",
-    "Developer Experience": "ac-mist",
-    "Platform Engineering": "ac-steel",
-    "Agentic DevOps": "ac-rule"
-  };
-
-  function renderAtlas() {
-    var grid = $("atlas-grid");
-    var legend = $("atlas-legend");
-    if (!grid) return;
-    grid.innerHTML = IDEAS.map(function (i) {
-      return '<button class="atlas-cell ' + (AREA_COLORS[i.area] || "ac-rule") +
-        '" data-idea="' + i.num + '" data-tip="' + esc(i.name) +
-        '" aria-label="Idea ' + pad(i.num) + ": " + esc(i.name) + '">' + pad(i.num) + "</button>";
-    }).join("");
-    grid.onclick = function (e) {
-      var cell = e.target.closest("[data-idea]");
-      if (cell) openModal(parseInt(cell.getAttribute("data-idea"), 10));
-    };
-    if (legend) {
-      legend.innerHTML = AREA_ORDER.filter(function (a) { return areaCount(a) > 0; })
-        .map(function (a) {
-          return '<span class="legend-item"><i class="swatch ' + (AREA_COLORS[a] || "ac-rule") +
-            '"></i>' + esc(a) + " · " + areaCount(a) + "</span>";
-        }).join("");
-    }
-  }
-
-  /* ---------- platform ticker ---------- */
-
-  var TICKER_ITEMS = [
-    "K8sGPT", "HolmesGPT", "kagent", "kubectl-ai", "LangGraph", "LiteLLM",
-    "OpenRouter", "Langfuse", "pgvector", "Qdrant", "vLLM", "Ollama",
-    "promptfoo", "CodeRabbit", "mcp-grafana", "Terraform MCP", "GitHub MCP",
-    "PydanticAI", "CrewAI", "OTel GenAI", "Arize Phoenix", "Qwen 3", "DeepSeek", "Llama 4"
-  ];
-
-  function renderMarquee() {
-    var track = $("marquee-track");
-    if (!track) return;
-    var seq = TICKER_ITEMS.map(function (name) {
-      return '<span class="marquee-item">' + esc(name) + '<i class="sep">✦</i></span>';
-    }).join("");
-    track.innerHTML = seq + seq; // two copies for a seamless -50% loop
-  }
-
-  function delegateResults(e) {
-    var card = e.target.closest("[data-idea]");
-    if (card) openModal(parseInt(card.getAttribute("data-idea"), 10));
+  function initRandom() {
+    var btn = $("random-idea"), flap = $("flap"), rolling = false;
+    function pick() { return IDEAS[Math.floor(Math.random() * IDEAS.length)].num; }
+    btn.addEventListener("click", async function () {
+      if (rolling) return;
+      rolling = true;
+      for (var n = 0; !prefersReducedMotion && n < 9; n++) {
+        flap.textContent = pad(pick());
+        await sleep(35 + n * 9);
+      }
+      var num = pick();
+      flap.textContent = pad(num);
+      await sleep(prefersReducedMotion ? 0 : 220);
+      rolling = false;
+      if (!currentIdea) openModal(num);
+    });
   }
 
   function init() {
-    renderTabs();
+    initTabs();
     renderResults();
-
     initMobileMenu();
+    initTheme();
     initScrollSpy();
-    initReveal();
-    initStatCounters();
-    initTerminalReveal();
+    initMap();
     initDemos();
-    renderAtlas();
-    renderMarquee();
+    initRandom();
 
-    $("results").addEventListener("click", delegateResults);
+    $("results").addEventListener("click", function (e) {
+      var card = e.target.closest("[data-idea]");
+      if (card) openModal(+card.getAttribute("data-idea"));
+    });
 
     var searchTimer = null;
     $("search").addEventListener("input", function (e) {
@@ -713,10 +833,6 @@
       renderResults();
     });
 
-    $("random-idea").addEventListener("click", function () {
-      openModal(IDEAS[Math.floor(Math.random() * IDEAS.length)].num);
-    });
-
     $("modal-overlay").addEventListener("click", function (e) {
       if (e.target === $("modal-overlay")) closeModal();
     });
@@ -726,15 +842,22 @@
       if (e.target.closest("#modal-prev")) { stepIdea(-1); return; }
       if (e.target.closest("#modal-next")) { stepIdea(1); return; }
       if (e.target.closest("#copy-link")) { copyIdeaLink(e.target.closest("#copy-link")); return; }
+      var jump = e.target.closest("[data-jump]");
+      if (jump) {
+        $("m-section-" + jump.getAttribute("data-jump"))
+          .scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth" });
+        return;
+      }
       var rel = e.target.closest("[data-related]");
-      if (rel) openModal(parseInt(rel.getAttribute("data-related"), 10));
+      if (rel) openModal(+rel.getAttribute("data-related"));
     });
 
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && document.body.classList.contains("modal-open")) closeModal();
       if (document.body.classList.contains("modal-open")) {
+        if (e.key === "Escape") { closeModal(); return; }
         if (e.key === "Tab") trapFocus(e);
         if (e.altKey || e.ctrlKey || e.metaKey) return; // leave browser shortcuts alone
+        if (document.activeElement.classList.contains("m-diagram")) return; // arrows scroll the diagram
         if (e.key === "ArrowLeft") stepIdea(-1);
         if (e.key === "ArrowRight") stepIdea(1);
         return;
@@ -744,11 +867,6 @@
         $("search").focus();
       }
     });
-
-    var header = document.querySelector(".site-header");
-    window.addEventListener("scroll", function () {
-      header.classList.toggle("scrolled", window.scrollY > 8);
-    }, { passive: true });
 
     // deep link: #idea-07
     openFromHash();

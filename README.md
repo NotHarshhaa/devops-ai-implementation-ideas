@@ -113,7 +113,7 @@ This repository does **not** attempt to provide production-ready implementations
 
 ## 🌐 Website (GitHub Pages)
 
-A static site showcasing all 70 ideas lives in [`docs/`](docs/) — hero, searchable/filterable catalog, per-idea detail views with architecture diagrams, and the AI platform landscape. No build step, no frameworks, no trackers.
+A static site showcasing all 70 ideas lives in [`docs/`](docs/) — an interactive transit-style map (focus areas are lines, ideas are stations), a searchable/filterable catalog, per-idea detail views with architecture diagrams, and the AI platform landscape, in light and dark themes. No build step, no frameworks, no trackers.
 
 **Deploy it (one-time setup):**
 
