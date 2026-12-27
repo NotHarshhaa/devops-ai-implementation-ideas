@@ -129,6 +129,10 @@ Exposed to the model with scoped, read-first permissions:
 * Cost-per-request tracking alongside latency for efficiency budgets.
 * Cross-service budgets: end-to-end latency split across hops with team ownership.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [52 · AI Flaky Test Detective](../52-ai-flaky-test-detective/README.md)

@@ -129,6 +129,10 @@ Exposed to the model with scoped, read-first permissions:
 * Auto-generated architecture decision records from PR discussions.
 * Onboarding path generator: personalized first-week checklist per role.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [24 · AI Infrastructure Documentation Generator](../24-ai-infrastructure-documentation-generator/README.md)

@@ -133,6 +133,10 @@ Exposed to the model with scoped, read-first permissions:
 * Automated pre-flight PR merging via GitOps once trust accumulates.
 * Node OS/image upgrades folded into the same gated flow.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [19 · AI Cluster Operations Agent](../19-ai-cluster-operations-agent/README.md)

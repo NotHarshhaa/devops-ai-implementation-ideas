@@ -557,6 +557,16 @@ body.modal-open { overflow: hidden; }
 
 .m-diagram { padding: 20px; background: var(--sign); color: var(--sign-ink); border-radius: 6px; overflow-x: auto; }
 .m-diagram pre { width: max-content; margin: 0 auto; font: 400 13px/1.4 var(--mono); }
+.btn:disabled { opacity: .55; cursor: default; }
+.m-build { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 18px 32px 14px; color: var(--muted); }
+.m-prompt { background: var(--sign); color: var(--sign-ink); border-radius: 6px; overflow: hidden; }
+.m-prompt-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; padding: 14px 20px; border-bottom: 1px solid var(--sign-rule); }
+.m-prompt-bar .btn { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.m-prompt-bar .btn:not(:disabled):hover { border-color: var(--sign-ink); background: var(--sign-ink); color: var(--sign); }
+.m-prompt-bar a { font-weight: 600; text-underline-offset: 4px; }
+.m-prompt :focus-visible { outline-color: var(--accent); }
+.m-prompt pre { max-height: 420px; margin: 0; padding: 18px 20px; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 400 14px/1.55 var(--mono); }
+.m-prompt pre:focus-visible { outline-offset: -3px; }
 .table-wrap { overflow-x: auto; }
 .m-table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.4; }
 .m-table th { padding: 6px 16px 6px 0; border-bottom: 3px solid var(--ink); text-align: left; font-weight: 700; }
@@ -588,6 +598,7 @@ body.modal-open { overflow: hidden; }
   .modal-head { padding: 14px 16px 18px; }
   .modal-close { top: 14px; right: 16px; }
   .m-facts { padding: 14px 16px 0; }
+  .m-build { padding: 16px 16px 12px; }
   .m-jump { padding: 4px 6px; }
   .modal-body { padding: 22px 16px 32px; }
   .modal-foot { padding: 4px 12px; gap: 0 12px; }

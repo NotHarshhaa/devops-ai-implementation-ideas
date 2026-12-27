@@ -131,6 +131,10 @@ Exposed to the model with scoped, read-first permissions:
 * Permutation test generation: cover the flag combinations that matter.
 * Flag-cost accounting: which flags carry operational burden per team.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [60 · AI Platform Guardrail Generator](../60-ai-platform-guardrail-generator/README.md)

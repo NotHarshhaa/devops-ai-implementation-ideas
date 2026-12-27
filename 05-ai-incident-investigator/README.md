@@ -151,6 +151,10 @@ Exposed to the model with scoped, read-first permissions:
 * Federated investigators: one agent per domain (k8s, cloud, app) coordinated by a lead agent.
 * Confidence-calibrated hypothesis tracking: measure how often rank-1 hypothesis was the actual cause.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [36 · AI Postmortem Generator](../36-ai-postmortem-generator/README.md)

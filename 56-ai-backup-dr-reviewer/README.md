@@ -131,6 +131,10 @@ Exposed to the model with scoped, read-first permissions:
 * Ransomware-readiness checks: immutable vault coverage and restore-from-locked-copy tests.
 * Automated quarterly attestation reports for auditors.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [28 · AI Cloud Architecture Advisor](../28-ai-cloud-architecture-advisor/README.md)

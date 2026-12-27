@@ -127,6 +127,10 @@ Exposed to the model with scoped, read-first permissions:
 * Shared-library lint mode: analyze the Jenkinsfile before the build even runs.
 * Agent-health correlation across builds to catch infrastructure decay.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [01 · AI Pipeline Failure Analyzer](../01-ai-pipeline-failure-analyzer/README.md)

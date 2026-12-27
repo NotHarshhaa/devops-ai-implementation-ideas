@@ -129,6 +129,10 @@ Exposed to the model with scoped, read-first permissions:
 * Order-shuffle and repetition testing generated automatically for suspected state leaks.
 * Org-wide flakiness budget per team with trend tracking.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [10 · AI Test Failure Analyzer](../10-ai-test-failure-analyzer/README.md)

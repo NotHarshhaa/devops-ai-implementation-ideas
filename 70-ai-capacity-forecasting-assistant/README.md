@@ -130,6 +130,10 @@ Exposed to the model with scoped, read-first permissions:
 * Autoscaler-aware modeling that treats HPA/Karpenter behavior as part of the system.
 * Cross-team capacity ledger for shared platforms, using topology (idea 63) as the demand graph.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [29 · AI Cloud Resource Optimization Assistant](../29-ai-cloud-resource-optimization-assistant/README.md)

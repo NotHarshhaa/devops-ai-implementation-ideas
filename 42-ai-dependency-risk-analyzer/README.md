@@ -130,6 +130,10 @@ Exposed to the model with scoped, read-first permissions:
 * Organization-wide dependency dashboard: risk concentration by ecosystem and team.
 * Proactive advisory: warn before adopting dependencies with risk signals.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [37 · AI Container Vulnerability Explainer](../37-ai-container-vulnerability-explainer/README.md)

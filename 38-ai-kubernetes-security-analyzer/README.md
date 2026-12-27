@@ -131,6 +131,10 @@ Exposed to the model with scoped, read-first permissions:
 * Admission-time advisor: explain rejected pods and suggest compliant alternatives interactively.
 * Cross-cluster posture comparison to spread good patterns.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [19 · AI Cluster Operations Agent](../19-ai-cluster-operations-agent/README.md)

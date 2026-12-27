@@ -130,6 +130,10 @@ Exposed to the model with scoped, read-first permissions:
 * Scheduling automation for non-prod (opt-in, with override escape hatch).
 * Commitment planning: model savings-plan/RI coverage from usage forecasts.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [15 · AI Kubernetes Resource Optimization Advisor](../15-ai-kubernetes-resource-optimization-advisor/README.md)

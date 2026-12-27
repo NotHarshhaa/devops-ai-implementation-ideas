@@ -127,6 +127,10 @@ Exposed to the model with scoped, read-first permissions:
 * Base-rate learning: which hypothesis classes actually win in your org.
 * Interactive simulation: replay candidate mechanisms against recorded telemetry.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [05 · AI Incident Investigator](../05-ai-incident-investigator/README.md)

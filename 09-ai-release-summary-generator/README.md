@@ -126,6 +126,10 @@ Exposed to the model with scoped, read-first permissions:
 * Auto-translate notes for multi-language products.
 * Release-comms assistant: draft email/blog/social variants from the same structured change data.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [24 · AI Infrastructure Documentation Generator](../24-ai-infrastructure-documentation-generator/README.md)

@@ -130,6 +130,10 @@ Exposed to the model with scoped, read-first permissions:
 * Failure-graph mode: edges observed only during incidents, for resilience review.
 * Multi-cluster and multi-cloud federation of topology views.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [49 · AI Service Catalog Assistant](../49-ai-service-catalog-assistant/README.md)

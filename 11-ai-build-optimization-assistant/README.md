@@ -129,6 +129,10 @@ Exposed to the model with scoped, read-first permissions:
 * Continuous guardrail: alert when pipeline time regresses beyond threshold, with cause.
 * Cache oracle: simulate cache-key changes against historical builds before proposing.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [01 · AI Pipeline Failure Analyzer](../01-ai-pipeline-failure-analyzer/README.md)

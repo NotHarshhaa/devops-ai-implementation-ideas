@@ -130,6 +130,10 @@ Exposed to the model with scoped, read-first permissions:
 * Policy integration: proposed savings become reviewable IaC PRs automatically.
 * Unit economics: cost per request/customer for product teams.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [15 · AI Kubernetes Resource Optimization Advisor](../15-ai-kubernetes-resource-optimization-advisor/README.md)

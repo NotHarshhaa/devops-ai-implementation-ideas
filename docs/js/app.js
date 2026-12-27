@@ -236,6 +236,46 @@
     }).join("") + "</div>";
   }
 
+  /* ---------- build prompts ---------- */
+
+  /* prompts.js is only needed once an idea is open, so it loads then.
+     A script tag, unlike fetch(), also works when the site is opened from disk. */
+  var promptsLoad = null;
+
+  function loadPrompts() {
+    if (!promptsLoad) {
+      promptsLoad = new Promise(function (resolve, reject) {
+        var s = document.createElement("script");
+        s.src = "./data/prompts.js";
+        s.onload = function () { window.PROMPTS ? resolve(window.PROMPTS) : reject(); };
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+      promptsLoad.catch(function () { promptsLoad = null; }); // try again with the next idea
+    }
+    return promptsLoad;
+  }
+
+  /* Fill in the open sheet's prompt and turn on its copy buttons */
+  function showPrompt(num) {
+    loadPrompts().then(function (prompts) {
+      if (currentIdea !== num || !prompts[num]) return;
+      $("prompt-text").textContent = prompts[num];
+      Array.prototype.forEach.call($("modal").querySelectorAll("[data-copy-prompt]"), function (b) { b.disabled = false; });
+    }, function () {
+      if (currentIdea === num) $("prompt-text").textContent = "The prompt did not load. Use “Open on GitHub” instead.";
+    });
+  }
+
+  function promptHtml(i) {
+    return "<p>Paste this into an AI coding tool, such as Claude Code, Cursor or GitHub Copilot, that is open in an empty repository. " +
+      "It asks the tool to plan first, then build a small first version that runs on sample data.</p>" +
+      '<div class="m-prompt"><div class="m-prompt-bar">' +
+      '<button type="button" class="btn" data-copy-prompt disabled>Copy prompt</button>' +
+      '<a href="' + ghUrl(i, "PROMPT.md") + '" target="_blank" rel="noopener">Open on GitHub ↗</a></div>' +
+      '<pre id="prompt-text" tabindex="0" role="region" aria-label="Build prompt">Loading the prompt…</pre></div>';
+  }
+
   /* ---------- idea sheet ---------- */
 
   function tableHtml(headers, rows) {
@@ -285,6 +325,7 @@
       ["Alternative approaches", has(i.variations) && listHtml(i.variations)],
       ["Cost considerations", i.cost && "<p>" + fmt(i.cost) + "</p>"],
       ["Future implementation", has(i.future) && listHtml(i.future)],
+      ["Build it with this prompt", promptHtml(i), "Prompt"],
       ["Transfer to a related idea", has(i.related) && transfersHtml(i), "Related"]
     ].filter(function (s) { return s[1]; });
   }
@@ -298,6 +339,8 @@
       '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M19 5 5 19M5 5l14 14"/></svg></button></div>' +
       '<div class="m-facts">' + gauge(i) + "<span>" + esc(i.automation) + "</span>" +
       '<span class="dim">Architecture documented, no implementation yet</span></div>' +
+      '<div class="m-build"><button type="button" class="btn btn-solid" data-copy-prompt disabled>Copy build prompt</button>' +
+      "<span>Paste it into your AI coding tool to build a first version.</span></div>" +
       '<div class="m-jump" role="group" aria-label="Jump to a section">' + sections.map(function (s, n) {
         return s[2] ? '<button type="button" data-jump="' + n + '">' + s[2] + "</button>" : "";
       }).join("") + "</div>" +
@@ -327,7 +370,7 @@
   /* Keep Tab / Shift+Tab inside the open dialog */
   function trapFocus(e) {
     var items = Array.prototype.filter.call(
-      $("modal").querySelectorAll("button, a[href], [tabindex='0']"),
+      $("modal").querySelectorAll("button:not(:disabled), a[href], [tabindex='0']"),
       function (el) { return el.offsetParent !== null; } // skip links hidden on phones
     );
     var first = items[0], last = items[items.length - 1];
@@ -341,16 +384,27 @@
     }
   }
 
-  function copyIdeaLink(btn) {
+  /* Copy text and report the result on the button for a moment */
+  function copyText(btn, text, onFail) {
+    var label = btn.getAttribute("data-label") || btn.textContent;
+    btn.setAttribute("data-label", label); // a second click must not save "Copied" as the label
     var done = function (ok) {
       btn.textContent = ok ? "Copied" : "Copy failed";
-      setTimeout(function () { btn.textContent = "Copy link"; }, 1400);
+      setTimeout(function () { btn.textContent = label; }, 1400);
+      if (!ok && onFail) onFail();
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(location.href).then(function () { done(true); }, function () { done(false); });
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
     } else {
       done(false);
     }
+  }
+
+  /* When the browser blocks copying, select the prompt so it can be copied by hand */
+  function selectPrompt() {
+    if (!$("prompt-text")) return;
+    $("prompt-text").scrollIntoView({ block: "center" });
+    window.getSelection().selectAllChildren($("prompt-text"));
   }
 
   function openModal(num, pushHash) {
@@ -364,6 +418,7 @@
     document.body.classList.add("modal-open");
     $("modal").scrollTop = 0;
     $("modal-close").focus();
+    showPrompt(num);
     if (pushHash !== false) {
       history.replaceState(null, "", "#idea-" + pad(idea.num));
     }
@@ -841,7 +896,9 @@
       if (e.target.closest("#modal-close")) { closeModal(); return; }
       if (e.target.closest("#modal-prev")) { stepIdea(-1); return; }
       if (e.target.closest("#modal-next")) { stepIdea(1); return; }
-      if (e.target.closest("#copy-link")) { copyIdeaLink(e.target.closest("#copy-link")); return; }
+      if (e.target.closest("#copy-link")) { copyText(e.target.closest("#copy-link"), location.href); return; }
+      var copyPrompt = e.target.closest("[data-copy-prompt]");
+      if (copyPrompt) { copyText(copyPrompt, $("prompt-text").textContent, selectPrompt); return; }
       var jump = e.target.closest("[data-jump]");
       if (jump) {
         $("m-section-" + jump.getAttribute("data-jump"))
@@ -857,7 +914,7 @@
         if (e.key === "Escape") { closeModal(); return; }
         if (e.key === "Tab") trapFocus(e);
         if (e.altKey || e.ctrlKey || e.metaKey) return; // leave browser shortcuts alone
-        if (document.activeElement.classList.contains("m-diagram")) return; // arrows scroll the diagram
+        if (document.activeElement.matches(".m-diagram, #prompt-text")) return; // arrows scroll the diagram or prompt
         if (e.key === "ArrowLeft") stepIdea(-1);
         if (e.key === "ArrowRight") stepIdea(1);
         return;

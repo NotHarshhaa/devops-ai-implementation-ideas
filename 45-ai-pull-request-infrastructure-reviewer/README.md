@@ -131,6 +131,10 @@ Exposed to the model with scoped, read-first permissions:
 * Suggestion patches for mechanical fixes (add missing env var declaration).
 * Cross-PR awareness: warn when two PRs together exceed a resource/deployment budget.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [03 · AI Terraform Reviewer](../03-ai-terraform-reviewer/README.md)

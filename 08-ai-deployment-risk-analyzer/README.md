@@ -127,6 +127,10 @@ Exposed to the model with scoped, read-first permissions:
 * Live risk adaptation: raise canary analysis sensitivity for high-risk deploys automatically.
 * Org-wide deploy-risk analytics: which components, change types, and times drive incidents.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [12 · AI Deployment Troubleshooting Agent](../12-ai-deployment-troubleshooting-agent/README.md)

@@ -134,6 +134,10 @@ Exposed to the model with scoped, read-first permissions:
 * Auto-triage classes: known-safe alerts get de-prioritized summaries instead of pages (with policy).
 * Alert-rule doctor: weekly report of noisy rules with suggested fixes.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [04 · AI Log Analyzer](../04-ai-log-analyzer/README.md)

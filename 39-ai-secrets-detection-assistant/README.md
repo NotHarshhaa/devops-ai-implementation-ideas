@@ -130,6 +130,10 @@ Exposed to the model with scoped, read-first permissions:
 * Git-history purge automation (BFG/filter-repo) as drafted PRs.
 * Proactive scanning of unmanaged surfaces (wikis, ticket comments, chat).
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [40 · AI Cloud Misconfiguration Analyzer](../40-ai-cloud-misconfiguration-analyzer/README.md)

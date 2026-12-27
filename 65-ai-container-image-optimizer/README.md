@@ -131,6 +131,10 @@ Exposed to the model with scoped, read-first permissions:
 * Attestation wiring: signed, minimal images as golden-path defaults (idea 60).
 * Auto-merge trusted base patch bumps with measured zero-delta smoke tests.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [37 · AI Container Vulnerability Explainer](../37-ai-container-vulnerability-explainer/README.md)

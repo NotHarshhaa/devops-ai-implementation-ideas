@@ -28,14 +28,16 @@ The ideas are not tied to one AI provider, framework, or cloud, so you can build
 
 * **Have a specific problem?** Find its area in the [catalog](#-idea-catalog), or search the [website](https://devops-ai.prodevopsguytech.com), which shows all 70 ideas on an interactive map.
 * **Want something small to build first?** Pick an idea with **Low** complexity, such as the [AI Pipeline Failure Analyzer](01-ai-pipeline-failure-analyzer/README.md) or the [AI Pod Crash Analyzer](13-ai-pod-crash-analyzer/README.md).
+* **Ready to build?** Copy the prompt from the idea's `PROMPT.md`, or press **Copy build prompt** on its website page, and paste it into an AI coding tool such as Claude Code, Cursor, or GitHub Copilot. It plans first, then builds a small version that runs on sample data without an API key.
 * **Interested in agents?** Look at the **High** complexity ideas, such as the [AI Incident Investigator](05-ai-incident-investigator/README.md) or the [AI On-Call Copilot](50-ai-on-call-copilot/README.md).
 
-Every idea folder has two documents:
+Every idea folder has three documents:
 
 | File | What it covers |
 | --- | --- |
 | `README.md` | The problem, where AI helps, the proposed workflow, AI platforms, integrations, benefits, and guardrails |
 | `architecture/architecture.md` | Components, data flow, context building, human approval, security, observability, and cost |
+| `PROMPT.md` | A prompt to copy into an AI coding tool to build a first version |
 
 ## 🚧 Project Status
 

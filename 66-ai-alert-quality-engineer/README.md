@@ -130,6 +130,10 @@ Exposed to the model with scoped, read-first permissions:
 * Alert-as-code linting in CI: new rules are simulated before they exist.
 * Cross-team noise budgets with trend targets.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [30 · AI Alert Investigation Assistant](../30-ai-alert-investigation-assistant/README.md)

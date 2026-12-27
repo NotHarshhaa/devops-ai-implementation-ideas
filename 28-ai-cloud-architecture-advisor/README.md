@@ -129,6 +129,10 @@ Exposed to the model with scoped, read-first permissions:
 * Scenario testing: 'what happens to this design if the region fails?' reasoning over the topology.
 * Cost modeling integration for design options.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [24 · AI Infrastructure Documentation Generator](../24-ai-infrastructure-documentation-generator/README.md)

@@ -137,6 +137,10 @@ Exposed to the model with scoped, read-first permissions:
 * Live mode: stream the causal graph during the incident as events arrive.
 * Cluster-history replay: identify chronic cascade patterns across past incidents.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [05 · AI Incident Investigator](../05-ai-incident-investigator/README.md)

@@ -130,6 +130,10 @@ Exposed to the model with scoped, read-first permissions:
 * Dependency-graph completion from runtime traffic data.
 * Lifecycle advisor: flag likely-deprecated services for sunset review.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [47 · AI Internal Developer Platform Assistant](../47-ai-internal-developer-platform-assistant/README.md)

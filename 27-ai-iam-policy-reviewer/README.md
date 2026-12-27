@@ -129,6 +129,10 @@ Exposed to the model with scoped, read-first permissions:
 * Continuous mode: drift alerts when new broad grants appear.
 * Just-in-time access advisor: recommend shorter-lived credentials where usage is spiky.
 
+## ⚡ Build It with AI
+
+Copy the ready-made prompt in [`PROMPT.md`](PROMPT.md) into an AI coding tool to build a first version of this idea.
+
 ## 🔗 Related Ideas
 
 - [40 · AI Cloud Misconfiguration Analyzer](../40-ai-cloud-misconfiguration-analyzer/README.md)
