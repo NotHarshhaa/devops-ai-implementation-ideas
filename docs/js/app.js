@@ -39,22 +39,35 @@
     return IDEAS.filter(function (i) { return i.area === area; }).length;
   }
 
-  /* Escape text, then wrap query terms in <mark> for search highlighting */
+  /* Escape text and render `backtick` spans as <code> */
+  function fmt(s) {
+    return esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+  }
+
+  function queryTerms() {
+    return state.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  }
+
+  /* Wrap query terms in <mark>. Matching runs on the raw text and each piece is
+     escaped afterwards, so a term can never match inside an HTML entity. */
+  function mark(text) {
+    var terms = queryTerms();
+    if (!terms.length) return esc(text);
+    var pattern = terms
+      .sort(function (a, b) { return b.length - a.length; }) // prefer the longest match
+      .map(function (t) { return t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); })
+      .join("|");
+    // split() with one capture group puts the matches at the odd indexes
+    return String(text).split(new RegExp("(" + pattern + ")", "gi")).map(function (part, i) {
+      return i % 2 ? "<mark>" + esc(part) + "</mark>" : esc(part);
+    }).join("");
+  }
+
+  /* Like fmt(), with search highlighting */
   function hl(text) {
-    var e = esc(text);
-    var q = state.query.trim();
-    if (!q) return e;
-    var terms = q.split(/\s+/).filter(function (t) {
-      return t && !/[&<>"']/.test(t); // skip terms that HTML-escaping would mangle
-    }).map(function (t) {
-      return t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    });
-    if (!terms.length) return e;
-    try {
-      return e.replace(new RegExp("(" + terms.join("|") + ")", "gi"), "<mark>$1</mark>");
-    } catch (err) {
-      return e;
-    }
+    return String(text == null ? "" : text).split(/`([^`]+)`/).map(function (part, i) {
+      return i % 2 ? "<code>" + mark(part) + "</code>" : mark(part);
+    }).join("");
   }
 
   /* ---------- filtering ---------- */
@@ -73,12 +86,12 @@
   }
 
   function filtered() {
-    var q = state.query.trim().toLowerCase();
+    var terms = queryTerms();
     return IDEAS.filter(function (i) {
       if (state.area !== "All" && i.area !== state.area) return false;
       if (state.complexity !== "All" && i.complexity !== state.complexity) return false;
-      if (q && haystack(i).indexOf(q) === -1) return false;
-      return true;
+      var hay = haystack(i);
+      return terms.every(function (t) { return hay.indexOf(t) !== -1; });
     });
   }
 
@@ -118,6 +131,7 @@
       if (!btn) return;
       state.area = btn.getAttribute("data-area");
       renderTabs();
+      el.querySelector("button.active").focus(); // the clicked button was re-rendered
       renderResults();
     };
   }
@@ -185,13 +199,13 @@
     if (!rows || !rows.length) return "";
     var head = "<tr>" + headers.map(function (h) { return "<th>" + h + "</th>"; }).join("") + "</tr>";
     var body = rows.map(function (r) {
-      return "<tr>" + r.map(function (c) { return "<td>" + esc(c) + "</td>"; }).join("") + "</tr>";
+      return "<tr>" + r.map(function (c) { return "<td>" + fmt(c) + "</td>"; }).join("") + "</tr>";
     }).join("");
     return '<table class="m-table">' + head + body + "</table>";
   }
 
   function listHtml(items) {
-    return "<ul>" + items.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
+    return "<ul>" + items.map(function (x) { return "<li>" + fmt(x) + "</li>"; }).join("") + "</ul>";
   }
 
   function modalHtml(i) {
@@ -208,18 +222,18 @@
 
     h += '<div class="modal-body">';
 
-    h += '<div class="m-section"><h4>TL;DR</h4><p>' + esc(i.tldr) + "</p>" +
-      '<p class="impact-note"><b>Why it matters:</b> ' + esc(i.impact) + "</p></div>";
+    h += '<div class="m-section"><h4>TL;DR</h4><p>' + fmt(i.tldr) + "</p>" +
+      '<p class="impact-note"><b>Why it matters:</b> ' + fmt(i.impact) + "</p></div>";
 
-    h += '<div class="m-section"><h4>Problem</h4><p>' + esc(i.problem_intro) + "</p>" +
+    h += '<div class="m-section"><h4>Problem</h4><p>' + fmt(i.problem_intro) + "</p>" +
       listHtml(i.problem) + "</div>";
 
     h += '<div class="m-section"><h4>AI Opportunity</h4>' +
       tableHtml(["AI capability", "How it helps"], i.capabilities) + "</div>";
 
-    h += '<div class="m-section"><h4>Proposed Solution</h4><p>' + esc(i.solution) + "</p><ol>" +
-      i.steps.map(function (s) { return "<li><b>" + esc(s[0]) + "</b> — " + esc(s[1]) + "</li>"; }).join("") +
-      "</ol><p class='dim'><b>Human-in-the-loop:</b> " + esc(i.hitl) + "</p></div>";
+    h += '<div class="m-section"><h4>Proposed Solution</h4><p>' + fmt(i.solution) + "</p><ol>" +
+      i.steps.map(function (s) { return "<li><b>" + fmt(s[0]) + "</b> — " + fmt(s[1]) + "</li>"; }).join("") +
+      "</ol><p class='dim'><b>Human-in-the-loop:</b> " + fmt(i.hitl) + "</p></div>";
 
     h += '<div class="m-section"><h4>Architecture</h4>' +
       '<div class="m-diagram"><div class="diag-title">high-level flow</div><pre>' + esc(i.diagram) + "</pre></div></div>";
@@ -227,7 +241,7 @@
     h += '<div class="m-section"><h4>Components</h4>' +
       tableHtml(["Component", "Responsibility"], i.components) +
       "<h4 style='margin-top:24px'>Data Flow</h4><ol>" +
-      i.flow.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ol></div>";
+      i.flow.map(function (f) { return "<li>" + fmt(f) + "</li>"; }).join("") + "</ol></div>";
 
     h += '<div class="m-section"><h4>AI Platforms</h4>' +
       tableHtml(["Category", "Options", "Role"], i.platforms) + "</div>";
@@ -249,7 +263,7 @@
       h += '<div class="m-section"><h4>Alternative Approaches</h4>' + listHtml(i.variations) + "</div>";
     }
     if (i.cost) {
-      h += '<div class="m-section"><h4>Cost Considerations</h4><p class="dim">' + esc(i.cost) + "</p></div>";
+      h += '<div class="m-section"><h4>Cost Considerations</h4><p class="dim">' + fmt(i.cost) + "</p></div>";
     }
 
     h += '<div class="m-section"><h4>Future Implementation</h4>' + listHtml(i.future) + "</div>";
@@ -284,8 +298,25 @@
 
   function stepIdea(delta) {
     if (!currentIdea) return;
+    var focusedId = document.activeElement && document.activeElement.id;
     var next = ((currentIdea - 1 + delta + IDEAS.length) % IDEAS.length) + 1;
     openModal(next);
+    // keep focus on prev/next so it can be pressed repeatedly
+    if (focusedId === "modal-prev" || focusedId === "modal-next") $(focusedId).focus();
+  }
+
+  /* Keep Tab / Shift+Tab inside the open dialog */
+  function trapFocus(e) {
+    var items = $("modal").querySelectorAll("button, a[href]");
+    var first = items[0], last = items[items.length - 1];
+    var inside = $("modal").contains(document.activeElement);
+    if (e.shiftKey && (!inside || document.activeElement === first)) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && (!inside || document.activeElement === last)) {
+      e.preventDefault();
+      first.focus();
+    }
   }
 
   function copyIdeaLink(btn) {
@@ -318,10 +349,10 @@
     }
   }
 
-  function closeModal() {
+  function closeModal(keepHash) {
     $("modal-overlay").classList.remove("open");
     document.body.classList.remove("modal-open");
-    history.replaceState(null, "", location.pathname + location.search);
+    if (keepHash !== true) history.replaceState(null, "", location.pathname + location.search);
     currentIdea = null;
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
@@ -344,6 +375,7 @@
       if (e.target.closest("a")) {
         menu.classList.remove("open");
         toggle.setAttribute("aria-expanded", "false");
+        toggle.setAttribute("aria-label", "Open menu");
       }
     });
   }
@@ -701,11 +733,13 @@
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && document.body.classList.contains("modal-open")) closeModal();
       if (document.body.classList.contains("modal-open")) {
+        if (e.key === "Tab") trapFocus(e);
+        if (e.altKey || e.ctrlKey || e.metaKey) return; // leave browser shortcuts alone
         if (e.key === "ArrowLeft") stepIdea(-1);
         if (e.key === "ArrowRight") stepIdea(1);
         return;
       }
-      if (e.key === "/" && document.activeElement !== $("search")) {
+      if (e.key === "/" && !e.altKey && !e.ctrlKey && !e.metaKey && document.activeElement !== $("search")) {
         e.preventDefault();
         $("search").focus();
       }
@@ -717,8 +751,14 @@
     }, { passive: true });
 
     // deep link: #idea-07
+    openFromHash();
+    window.addEventListener("hashchange", openFromHash);
+  }
+
+  function openFromHash() {
     var m = location.hash.match(/^#idea-(\d{2})$/);
     if (m) openModal(parseInt(m[1], 10), false);
+    else if (currentIdea) closeModal(true);
   }
 
   function setView(v) {

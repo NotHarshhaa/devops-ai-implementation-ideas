@@ -68,7 +68,7 @@ The model responds with a validated JSON payload conforming to a strict schema:
 ```json
 {
   "query_language": "LogQL",
-  "generated_query": "{app="checkout-service", env="production"} |= "payment_failed" | json | status_code >= 500",
+  "generated_query": "{app=\"checkout-service\", env=\"production\"} |= \"payment_failed\" | json | status_code >= 500",
   "time_window": "2026-10-05T09:30:00Z to 2026-10-05T10:30:00Z",
   "summary": "Sudden spike of 504 Gateway Timeouts connecting to third-party payment gateway upstream.",
   "matched_templates": [

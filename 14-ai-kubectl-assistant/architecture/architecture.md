@@ -89,9 +89,7 @@ The model responds with a validated JSON payload conforming to a strict schema:
   "dry_run_validation": {
     "executed": true,
     "exit_code": 0,
-    "simulated_output_sample": "NAME                         RESTARTS   NODE                 STATUS
-orders-worker-7c98b6f48f     6          ip-10-0-4-12.ec2     Running
-catalog-cache-6b58df8954     1          ip-10-0-4-99.ec2     Running"
+    "simulated_output_sample": "NAME                         RESTARTS   NODE                 STATUS\norders-worker-7c98b6f48f     6          ip-10-0-4-12.ec2     Running\ncatalog-cache-6b58df8954     1          ip-10-0-4-99.ec2     Running"
   },
   "explanation": {
     "command_breakdown": "Queries pods in 'production' namespace, extracts restart counts and node assignments via custom jsonpath columns, and sorts ascending by restart frequency.",

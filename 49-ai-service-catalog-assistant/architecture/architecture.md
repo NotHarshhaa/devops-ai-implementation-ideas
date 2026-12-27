@@ -74,12 +74,7 @@ The model responds with a validated JSON payload conforming to a strict schema:
   },
   "metadata_enrichment_proposal": {
     "target_catalog_file": "catalog-info.yaml",
-    "suggested_patch": "spec:
-  owner: group:checkout-core-squad
-  system: ecommerce-checkout
-  tier: tier-1
-  lifecycle: production
-",
+    "suggested_patch": "spec:\n  owner: group:checkout-core-squad\n  system: ecommerce-checkout\n  tier: tier-1\n  lifecycle: production\n",
     "review_assigned_to": "@checkout-core-lead"
   },
   "service_dependency_graph": {

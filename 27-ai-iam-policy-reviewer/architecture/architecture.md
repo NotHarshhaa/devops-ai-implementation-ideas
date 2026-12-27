@@ -83,30 +83,7 @@ The model responds with a validated JSON payload conforming to a strict schema:
   ],
   "least_privilege_policy_draft": {
     "policy_name": "DocumentProcessingWorker-Tightened",
-    "json_policy": "{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Sid": "AllowSpecificS3ReadWrite",
-      "Effect": "Allow",
-      "Action": [
-        "s3:GetObject",
-        "s3:PutObject"
-      ],
-      "Resource": "arn:aws:s3:::doc-intake-prod-us-east-1/*"
-    },
-    {
-      "Sid": "AllowQueuePolling",
-      "Effect": "Allow",
-      "Action": [
-        "sqs:ReceiveMessage",
-        "sqs:DeleteMessage",
-        "sqs:GetQueueAttributes"
-      ],
-      "Resource": "arn:aws:sqs:us-east-1:123456789012:doc-processing-queue"
-    }
-  ]
-}"
+    "json_policy": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"AllowSpecificS3ReadWrite\",\n      \"Effect\": \"Allow\",\n      \"Action\": [\n        \"s3:GetObject\",\n        \"s3:PutObject\"\n      ],\n      \"Resource\": \"arn:aws:s3:::doc-intake-prod-us-east-1/*\"\n    },\n    {\n      \"Sid\": \"AllowQueuePolling\",\n      \"Effect\": \"Allow\",\n      \"Action\": [\n        \"sqs:ReceiveMessage\",\n        \"sqs:DeleteMessage\",\n        \"sqs:GetQueueAttributes\"\n      ],\n      \"Resource\": \"arn:aws:sqs:us-east-1:123456789012:doc-processing-queue\"\n    }\n  ]\n}"
   },
   "safe_rollout_instructions": {
     "strategy": "CANARY_SHADOW_MONITORING",

@@ -70,7 +70,7 @@ The model responds with a validated JSON payload conforming to a strict schema:
       "prior_probability": 0.85,
       "discriminating_check": {
         "check_type": "LogQL",
-        "command_or_query": "{app="ingress-nginx"} |= "upstream connect error or disconnect/reset before headers"",
+        "command_or_query": "{app=\"ingress-nginx\"} |= \"upstream connect error or disconnect/reset before headers\"",
         "expected_if_true": "High volume of premature connection resets originating immediately after 15s idle intervals.",
         "expected_if_false": "Evenly distributed timeouts occurring across full request duration spectrum (>60s)."
       },
@@ -83,7 +83,7 @@ The model responds with a validated JSON payload conforming to a strict schema:
       "prior_probability": 0.10,
       "discriminating_check": {
         "check_type": "PromQL",
-        "command_or_query": "pg_stat_activity_count{state="active"} / pg_settings_max_connections",
+        "command_or_query": "pg_stat_activity_count{state=\"active\"} / pg_settings_max_connections",
         "expected_if_true": "Database connection utilization ratio exceeding 95%.",
         "expected_if_false": "Utilization steady under 40%."
       },

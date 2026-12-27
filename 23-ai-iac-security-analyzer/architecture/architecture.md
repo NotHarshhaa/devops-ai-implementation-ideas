@@ -74,16 +74,7 @@ The model responds with a validated JSON payload conforming to a strict schema:
       "resource_address": "aws_s3_bucket.customer_invoices",
       "risk_justification": "Bucket stores PCI-regulated invoice archives with no cross-region replication, violating org disaster recovery RPO standard of 15 minutes.",
       "attack_or_failure_path": "Primary us-east-1 outage causes total invoice ingestion failure and irreversible transaction document loss.",
-      "suggested_hcl_fix": "resource "aws_s3_bucket_replication_configuration" "invoices" {
-  role   = aws_iam_role.replication.arn
-  bucket = aws_s3_bucket.customer_invoices.id
-  rule {
-    status = "Enabled"
-    destination {
-      bucket = aws_s3_bucket.customer_invoices_backup.arn
-    }
-  }
-}",
+      "suggested_hcl_fix": "resource \"aws_s3_bucket_replication_configuration\" \"invoices\" {\n  role   = aws_iam_role.replication.arn\n  bucket = aws_s3_bucket.customer_invoices.id\n  rule {\n    status = \"Enabled\"\n    destination {\n      bucket = aws_s3_bucket.customer_invoices_backup.arn\n    }\n  }\n}",
       "rescan_verification": "VERIFIED_RESOLVED"
     }
   ],

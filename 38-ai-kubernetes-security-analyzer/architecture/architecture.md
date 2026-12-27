@@ -81,14 +81,7 @@ The model responds with a validated JSON payload conforming to a strict schema:
         "securityContext.privileged set to true"
       ],
       "risk": "Container breakout allows full host root filesystem takeover.",
-      "suggested_manifest_patch": "securityContext:
-  privileged: false
-  capabilities:
-    drop:
-    - ALL
-    add:
-    - DAC_READ_SEARCH
-"
+      "suggested_manifest_patch": "securityContext:\n  privileged: false\n  capabilities:\n    drop:\n    - ALL\n    add:\n    - DAC_READ_SEARCH\n"
     }
   ],
   "network_policy_gap_analysis": {

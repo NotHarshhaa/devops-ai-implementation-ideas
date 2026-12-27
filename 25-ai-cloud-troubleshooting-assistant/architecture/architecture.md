@@ -102,14 +102,7 @@ The model responds with a validated JSON payload conforming to a strict schema:
     "confidence_score": 0.98
   },
   "remediation": {
-    "recommended_iac_change": "resource "aws_security_group_rule" "ec2_to_aurora" {
-  type                     = "egress"
-  from_port                = 5432
-  to_port                  = 5432
-  protocol                 = "tcp"
-  security_group_id        = "sg-081249b"
-  source_security_group_id = "sg-aurora-prod"
-}",
+    "recommended_iac_change": "resource \"aws_security_group_rule\" \"ec2_to_aurora\" {\n  type                     = \"egress\"\n  from_port                = 5432\n  to_port                  = 5432\n  protocol                 = \"tcp\"\n  security_group_id        = \"sg-081249b\"\n  source_security_group_id = \"sg-aurora-prod\"\n}",
     "emergency_cli_command": "aws ec2 authorize-security-group-egress --group-id sg-081249b --protocol tcp --port 5432 --source-group sg-aurora-prod",
     "verification_command": "aws ec2 describe-security-group-rules --filter Name=group-id,Values=sg-081249b"
   }

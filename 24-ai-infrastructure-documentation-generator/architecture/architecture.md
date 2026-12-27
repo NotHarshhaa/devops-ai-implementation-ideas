@@ -76,16 +76,7 @@ The model responds with a validated JSON payload conforming to a strict schema:
       "Cross-account peering requires the acceptor role ARN to have sts:AssumeRole permissions.",
       "Routes must be explicitly defined in both requester and acceptor route tables."
     ],
-    "mermaid_architecture_diagram": "graph LR
-  subgraph Requester_VPC [Requester VPC 10.0.0.0/16]
-    RT1[Route Table]
-  end
-  subgraph Acceptor_VPC [Acceptor VPC 172.16.0.0/16]
-    RT2[Route Table]
-  end
-  PCX[VPC Peering Connection pcx-09a8b]
-  RT1 -->|172.16.0.0/16| PCX
-  RT2 -->|10.0.0.0/16| PCX"
+    "mermaid_architecture_diagram": "graph LR\n  subgraph Requester_VPC [Requester VPC 10.0.0.0/16]\n    RT1[Route Table]\n  end\n  subgraph Acceptor_VPC [Acceptor VPC 172.16.0.0/16]\n    RT2[Route Table]\n  end\n  PCX[VPC Peering Connection pcx-09a8b]\n  RT1 -->|172.16.0.0/16| PCX\n  RT2 -->|10.0.0.0/16| PCX"
   },
   "adr_context_linked": {
     "source_file": "docs/adr/0014-cross-account-peering.md",

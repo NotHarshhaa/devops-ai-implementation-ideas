@@ -79,7 +79,7 @@ The model responds with a validated JSON payload conforming to a strict schema:
       {
         "name": "instance",
         "type": "query",
-        "query": "label_values(http_requests_total{env="$environment"}, instance)"
+        "query": "label_values(http_requests_total{env=\"$environment\"}, instance)"
       }
     ],
     "panel_rows": [

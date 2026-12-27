@@ -75,24 +75,7 @@ The model responds with a validated JSON payload conforming to a strict schema:
       {
         "engine": "Kyverno",
         "rule_name": "require-distroless-base-image",
-        "policy_yaml": "apiVersion: kyverno.io/v1
-kind: ClusterPolicy
-metadata:
-  name: require-distroless
-spec:
-  validationFailureAction: Enforce
-  rules:
-  - name: check-image
-    match:
-      resources:
-        kinds:
-        - Pod
-    validate:
-      message: "Base image must derive from approved distroless registry."
-      pattern:
-        spec:
-          containers:
-          - image: "gcr.io/distroless/*""
+        "policy_yaml": "apiVersion: kyverno.io/v1\nkind: ClusterPolicy\nmetadata:\n  name: require-distroless\nspec:\n  validationFailureAction: Enforce\n  rules:\n  - name: check-image\n    match:\n      resources:\n        kinds:\n        - Pod\n    validate:\n      message: \"Base image must derive from approved distroless registry.\"\n      pattern:\n        spec:\n          containers:\n          - image: \"gcr.io/distroless/*\""
       }
     ]
   },

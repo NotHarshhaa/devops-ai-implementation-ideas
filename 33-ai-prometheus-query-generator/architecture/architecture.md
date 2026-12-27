@@ -71,7 +71,7 @@ The model responds with a validated JSON payload conforming to a strict schema:
     ],
     "sample_series_count": 48
   },
-  "generated_promql": "histogram_quantile(0.95, sum by (le, handler) (rate(http_request_duration_seconds_bucket{service="checkout-service", status_code!~"4.."}[5m])))",
+  "generated_promql": "histogram_quantile(0.95, sum by (le, handler) (rate(http_request_duration_seconds_bucket{service=\"checkout-service\", status_code!~\"4..\"}[5m])))",
   "semantics_breakdown": [
     {
       "operator": "histogram_quantile(0.95, ...)",
@@ -86,7 +86,7 @@ The model responds with a validated JSON payload conforming to a strict schema:
       "explanation": "Preserves 'le' bucket boundary label required by histogram_quantile while grouping by 'handler'."
     },
     {
-      "operator": "status_code!~"4.."",
+      "operator": "status_code!~\"4..\"",
       "explanation": "Regex exclusion of client 4xx errors (bad requests, not found)."
     }
   ],
@@ -106,17 +106,8 @@ The model responds with a validated JSON payload conforming to a strict schema:
     ]
   },
   "packaged_rules": {
-    "recording_rule_yaml": "record: job:checkout_http_request_duration:p95_5m
-expr: histogram_quantile(0.95, sum by (le, handler) (rate(http_request_duration_seconds_bucket{service="checkout-service", status_code!~"4.."}[5m])))
-",
-    "alert_rule_yaml": "alert: CheckoutLatencyP95Exceeded
-expr: job:checkout_http_request_duration:p95_5m > 1.5
-for: 3m
-labels:
-  severity: critical
-annotations:
-  summary: "P95 checkout latency above 1.5s for handler {{ $labels.handler }}"
-"
+    "recording_rule_yaml": "record: job:checkout_http_request_duration:p95_5m\nexpr: histogram_quantile(0.95, sum by (le, handler) (rate(http_request_duration_seconds_bucket{service=\"checkout-service\", status_code!~\"4..\"}[5m])))\n",
+    "alert_rule_yaml": "alert: CheckoutLatencyP95Exceeded\nexpr: job:checkout_http_request_duration:p95_5m > 1.5\nfor: 3m\nlabels:\n  severity: critical\nannotations:\n  summary: \"P95 checkout latency above 1.5s for handler {{ $labels.handler }}\"\n"
   }
 }
 ```
